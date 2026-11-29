@@ -127,7 +127,7 @@ export interface LeagueContext {
   extras: Map<string, PlayerExtras>;
   /** NFL team → week → opponent (absent = bye) */
   nflOpponents: Map<string, Map<number, string>>;
-  liveScore: Map<number, { actual: number; projected: TeamWeek }>;
+  liveScore: Map<number, { actual: number; projected: TeamWeek; left: number; playing: number }>;
   /** This season's league transactions (adds, drops, trades). */
   transactions: Transaction[];
   /** Name and position of anyone in a transaction (including players not otherwise tracked). */
@@ -570,21 +570,28 @@ async function buildLeagueContext(
   };
 
   // ---------- Live score this week ----------
-  const liveScore = new Map<number, { actual: number; projected: TeamWeek }>();
+  const liveScore = new Map<number, { actual: number; projected: TeamWeek; left: number; playing: number }>();
   if (!seasonOver) {
+    // Weekly projections understate how wild single games get; widen each player's spread a little.
+    const SPREAD = 1.25, GAME_MS = 3.25 * 3600_000;
     for (const m of thisWeekMatchups) {
-      let mean = 0, varSum = 0;
+      let mean = 0, varSum = 0, left = 0, playing = 0;
       for (const pid of m.starters) {
         if (!pid || pid === "0") continue;
         const pr = projections.get(pid);
         const actual = m.players_points[pid] ?? 0;
         const t = players.get(pid)?.team;
         const k = t ? kickoff.get(t) : undefined;
+        const sd = (pr?.sd ?? 0) * SPREAD;
         if (k?.final) mean += actual;
-        else if (k && now >= k.start) { mean += Math.max(actual, 0.5 * actual + 0.5 * (pr?.median ?? 0)); varSum += ((pr?.sd ?? 0) * 0.5) ** 2; }
-        else { mean += pr?.median ?? 0; varSum += (pr?.sd ?? 0) ** 2; }
+        else if (k && now >= k.start) {
+          // In progress: points so far plus his projection for the part of the game still to come.
+          const rem = Math.max(0.05, Math.min(1, 1 - (now - k.start) / GAME_MS));
+          mean += actual + rem * (pr?.median ?? 0); varSum += rem * sd ** 2; left++; playing++;
+        } else if (k) { mean += pr?.median ?? 0; varSum += sd ** 2; left++; }
+        else mean += actual; // bye week or no team: nothing to come
       }
-      liveScore.set(m.roster_id, { actual: m.points, projected: { mean: Math.round(mean * 10) / 10, sd: Math.max(Math.sqrt(varSum), 3) } });
+      liveScore.set(m.roster_id, { actual: m.points, projected: { mean: Math.round(mean * 10) / 10, sd: Math.max(Math.sqrt(varSum), left ? 3 : 0.01), left }, left, playing });
     }
   }
 

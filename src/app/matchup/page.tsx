@@ -72,7 +72,7 @@ function MatchupPageBody({ setup, league, ctx, sp }: LeagueData) {
       <WeekSwipe week={week} min={1} max={ctx.lastWeek} onWeek={(w) => set({ week: String(w) }, true)}>
       {(() => {
         const header = (t?: { mine: number; opp: number | null }) => (
-          <Preview g={g} kind={kind} started={started} myTotal={t ? t.mine : null} oppTotal={t ? t.opp : null} oppStrength={oppStrength} myStrength={myStrength} rank={rankOf}
+          <Preview left={(rid) => ctx.liveScore.get(rid) ?? null} g={g} kind={kind} started={started} myTotal={t ? t.mine : null} oppTotal={t ? t.opp : null} oppStrength={oppStrength} myStrength={myStrength} rank={rankOf}
             record={record} week={week} last={ctx.lastWeek} current={Math.min(ctx.currentWeek, ctx.lastWeek)} label={label} onWeek={(w) => set({ week: String(w) }, true)} />
         );
         if (myGame && me) return <MyLineup ctx={ctx} me={me} week={week} opponent={g.b} header={(t) => header(t)} />;
@@ -169,10 +169,11 @@ function MatchupPageBody({ setup, league, ctx, sp }: LeagueData) {
  * Top of the matchup card: week stepper, both teams with logos and scores, and the win-chance bar. On your own
  * game the scores follow the lineups on screen (yours as edited / optimal, theirs as set / optimal).
  */
-function Preview({ g, kind, started, myTotal, oppTotal, oppStrength, myStrength, rank, record, week, last, current, label, onWeek }: {
+function Preview({ g, kind, started, myTotal, oppTotal, oppStrength, myStrength, rank, record, week, last, current, label, onWeek, left }: {
   g: ReturnType<typeof gameView>; kind: string; started: boolean; myTotal: number | null; oppTotal: number | null;
   oppStrength: { mean: number; sd: number } | null; myStrength: { mean: number; sd: number } | null; rank: (rid: number) => number | undefined;
   record: (rid: number) => string; week: number; last: number; current: number; label: string; onWeek: (w: number) => void;
+  left?: (rid: number) => { left: number; playing: number } | null;
 }) {
   const live = kind === "past" || started;
   const aScore = live ? g.a.actual : myTotal ?? g.a.projected;
@@ -187,6 +188,20 @@ function Preview({ g, kind, started, myTotal, oppTotal, oppStrength, myStrength,
       <TeamLink rosterId={t.rosterId} name={t.name} avatar={t.avatar} size={40} className={cx("max-w-full text-sm font-bold", right && "flex-row-reverse")} />
       <div className={cx("num h-display text-[44px] leading-none transition-colors duration-500", !win && lead && "text-muted")}>{score !== null ? <Roll text={score.toFixed(1)} id={`m:${t.rosterId}:${week}`} /> : "—"}</div>
       <div className="text-[11px] text-muted">{record(t.rosterId)} · power #{rank(t.rosterId)}</div>
+      {(() => {
+        const l = kind === "current" ? left?.(t.rosterId) : null;
+        if (!l) return null;
+        return (
+          <div className={cx("flex items-center gap-1.5 text-[11px] font-bold", right && "flex-row-reverse")}>
+            {l.left === 0 ? <span className="text-muted">All players done</span> : (
+              <>
+                <span className="num rounded-md bg-panel2 px-1.5 py-0.5">{l.left} left to play</span>
+                {l.playing > 0 && <span className="flex items-center gap-1 text-pos"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-pos" />{l.playing} playing</span>}
+              </>
+            )}
+          </div>
+        );
+      })()}
     </div>
   ) : <div className="flex flex-1 items-center justify-center text-sm text-muted">No opponent</div>;
   const step = "flex h-8 w-8 items-center justify-center rounded-full border border-line bg-panel2 disabled:opacity-30";

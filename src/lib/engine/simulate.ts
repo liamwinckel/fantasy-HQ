@@ -6,7 +6,11 @@
  * (1 v 8, 4 v 5, 2 v 7, 3 v 6 …, winners meet in bracket order), or re-seeded each round when the league re-seeds.
  */
 
-export interface TeamWeek { mean: number; sd: number }
+export interface TeamWeek {
+  mean: number; sd: number;
+  /** Live weeks: starters still to play (not started or in progress). 0 = this team is done. */
+  left?: number;
+}
 
 export interface SimInput {
   rosterIds: number[];
@@ -164,11 +168,36 @@ export function simulateSeason(inp: SimInput): SimResult {
   return o;
 }
 
-/** P(A outscores B) under independent normal scores. */
+/**
+ * P(A outscores B). Before kickoff: independent normal scores. Live: fantasy outcomes have fat tails (a 40-point
+ * game, a garbage-time TD), so the margin uses a Student-t whose tails get fatter the fewer players are left — a
+ * big lead with players still to play reads ~95%, not 100%. Exactly 0 or 100 only once nobody is left to play.
+ */
 export function winProbability(a: TeamWeek, b: TeamWeek): number {
   const sd = Math.sqrt(a.sd ** 2 + b.sd ** 2) || 1;
   const z = (a.mean - b.mean) / sd;
-  return Math.round(1000 * phi(z)) / 10;
+  if (a.left === undefined && b.left === undefined) return Math.round(1000 * phi(z)) / 10;
+  const left = (a.left ?? 0) + (b.left ?? 0);
+  if (left === 0) return a.mean > b.mean ? 100 : a.mean < b.mean ? 0 : 50;
+  const p = tCdf(z, 3 + 2 * left);
+  return Math.max(1, Math.min(99, Math.round(1000 * p) / 10)); // never shows 0%/100% while anyone can still score
+}
+
+/** Student-t CDF (numeric integration of the density; accurate to ~1e-5 for what we need). */
+function tCdf(t: number, df: number): number {
+  const lg = (x: number) => { // log-gamma (Lanczos)
+    const c = [76.18009172947146, -86.50532032941677, 24.01409824083091, -1.231739572450155, 0.1208650973866179e-2, -0.5395239384953e-5];
+    let y = x, tmp = x + 5.5; tmp -= (x + 0.5) * Math.log(tmp);
+    let ser = 1.000000000190015; for (const k of c) ser += k / ++y;
+    return -tmp + Math.log((2.5066282746310005 * ser) / x);
+  };
+  const k = Math.exp(lg((df + 1) / 2) - lg(df / 2)) / Math.sqrt(df * Math.PI);
+  const f = (x: number) => k * Math.pow(1 + (x * x) / df, -(df + 1) / 2);
+  const x = Math.min(Math.abs(t), 60), n = 400, h = x / n;
+  let s = f(0) + f(x);
+  for (let i = 1; i < n; i++) s += f(i * h) * (i % 2 ? 4 : 2);
+  const half = (s * h) / 3;
+  return t >= 0 ? 0.5 + half : 0.5 - half;
 }
 
 function phi(z: number) {
