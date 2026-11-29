@@ -119,6 +119,8 @@ export function waiverReport(ctx: LeagueContext, rosterId: number): WaiverReport
   // Players in any of my best lineups for remaining weeks are not drop candidates.
   const needed = new Set<string>();
   for (const w of weeks) for (const s of optimizeLineup(rp, cand(mine, w))) if (s.playerId) needed.add(s.playerId);
+  // Anyone in this week's best lineup is needed too (e.g. late in the week, when the look-ahead has moved on).
+  for (const s of ctx.lineups.get(rosterId)?.optimal ?? []) if (s.playerId) needed.add(s.playerId);
   // Backup RBs go to the back of the drop queue; among several, the one with the worst offence and lowest
   // ceiling as a starter goes first (not simply whoever scores least now).
   const cont = rbContingency(ctx);

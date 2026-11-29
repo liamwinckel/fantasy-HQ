@@ -8,6 +8,7 @@ import { PlayerImg, PlayerPhoto, Segmented } from "@/components/client";
 import { Roll } from "./motion";
 import { Card, InjuryChip, NflLogo, cx, signed } from "@/components/ui";
 import { PlayerLink } from "@/components/PlayerCard";
+import { useApp } from "@/components/AppData";
 import type { Swap, TeamWeek, WeekLine } from "@/lib/services/views";
 
 export interface LabPlayer {
@@ -357,6 +358,14 @@ function Versus({ slots, lineup, bench, byId, opponent, oppChanged, live, change
   changed: (i: number) => boolean; onSlot: (i: number) => void; boxRef: React.RefObject<HTMLDivElement | null>;
 }) {
   const [showBench, setShowBench] = useState(true);
+  const { ctx } = useApp();
+  // Game state per player, Sleeper-style: projection (grey, kickoff time), live (green, pulsing), final (white).
+  const stateOf = (team: string | null | undefined, started: boolean): "pre" | "live" | "final" => {
+    if (!live || !started) return "pre";
+    const k = team ? ctx?.kickoffs?.get(team) : undefined;
+    return k?.final ? "final" : "live";
+  };
+  const kickOf = (team: string | null | undefined) => { const k = team ? ctx?.kickoffs?.get(team) : undefined; return k && Number.isFinite(k.start) ? k.start : null; };
   const mineCell = (p: LabPlayer | undefined, key: string, isNew = false) => {
     // Anyone whose game has kicked off shows real points, bench included (0 until he scores).
     const started = live && !!p && (p.locked || !!p.playing);
@@ -372,8 +381,7 @@ function Versus({ slots, lineup, bench, byId, opponent, oppChanged, live, change
           <div className="flex items-center gap-1 truncate text-[10px] text-muted sm:text-[11px]">{p && (p.trend?.length ?? 0) >= 3 && <Sparkline values={p.trend!} width={30} height={12} max={TREND_MAX[p.pos] ?? 30} refLine={p.trendRef} label={`Last ${p.trend!.length} games: ${p.trend!.map((v) => v.toFixed(1)).join(", ")}; dashed = startable line`} />}{p && <NflLogo team={p.team} size={11} />}<span className="truncate">{p ? `${p.team ?? p.pos} ${p.onBye ? "BYE" : p.opp ? `v ${p.opp}` : ""}` : ""}</span></div>
         </div>
         <div className="w-10 shrink-0 text-right sm:w-12">
-          <div className={cx("num text-sm font-bold", !started && "text-muted")}>{p ? (started ? p.actual!.toFixed(1) : p.median.toFixed(1)) : "—"}</div>
-          {started && <div className="num text-[9px] text-muted">proj {p!.median.toFixed(1)}</div>}
+          <Pts state={p ? stateOf(p.team, started) : "pre"} value={p ? (started ? p.actual! : p.median) : null} proj={p?.median ?? null} kick={p ? kickOf(p.team) : null} />
         </div>
       </div>
     );
@@ -393,8 +401,7 @@ function Versus({ slots, lineup, bench, byId, opponent, oppChanged, live, change
           <div className="flex flex-row-reverse items-center gap-1 truncate text-[10px] text-muted sm:text-[11px]"><NflLogo team={l.team} size={11} /><span className="truncate">{l.team ?? l.pos} {l.note}</span></div>
         </div>
         <div className="w-10 shrink-0 text-left sm:w-12">
-          <div className={cx("num text-sm font-bold", !started && "text-muted")}>{started ? l.actual!.toFixed(1) : l.proj !== null ? l.proj.toFixed(1) : "—"}</div>
-          {started && l.proj !== null && <div className="num text-[9px] text-muted">proj {l.proj.toFixed(1)}</div>}
+          <Pts state={stateOf(l.team, started)} value={started ? l.actual! : l.proj} proj={l.proj} kick={kickOf(l.team)} left />
         </div>
       </div>
     );
@@ -491,5 +498,25 @@ function PickSheet({ title, options, onPick, onClose }: { title: string; options
       </div>
     </div>,
     document.body,
+  );
+}
+
+/**
+ * A player's points, styled by game state like Sleeper: before kickoff the projection in grey with the kickoff time;
+ * during the game the live score in green with a pulsing dot; after it the final score in white with "Final".
+ */
+function Pts({ state, value, proj, kick, left = false }: { state: "pre" | "live" | "final"; value: number | null; proj: number | null; kick: number | null; left?: boolean }) {
+  const when = kick ? new Date(kick).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" }).replace(":00", "") : null;
+  return (
+    <>
+      <div className={cx("num flex items-center gap-1 text-sm font-bold", left ? "justify-start" : "justify-end",
+        state === "pre" ? "font-semibold italic text-muted" : state === "live" ? "text-pos" : "text-fg")}>
+        {state === "live" && <span className="h-1.5 w-1.5 shrink-0 animate-pulse rounded-full bg-pos" aria-label="Live" />}
+        {value !== null ? value.toFixed(1) : "—"}
+      </div>
+      <div className={cx("num truncate text-[9px]", state === "live" ? "text-pos/80" : "text-muted")}>
+        {state === "pre" ? (when ?? "proj") : state === "live" ? (proj !== null ? `proj ${proj.toFixed(1)}` : "live") : "Final"}
+      </div>
+    </>
   );
 }
