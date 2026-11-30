@@ -1,46 +1,299 @@
 {
- "generatedAt": null,
+ "generatedAt": "2026-11-30T07:34:51.530Z",
  "projSource": "sleeper",
- "anchor": "sleeper",
- "pending": true,
- "seasons": [],
- "rows": 0,
- "weeks": 0,
+ "seasons": [
+  2018,
+  2019,
+  2020,
+  2021,
+  2022,
+  2023,
+  2024,
+  2025,
+  2026
+ ],
+ "rows": 26994,
+ "weeks": 143,
  "method": "pairwise logistic, leave-one-season-out, forward selection, 25% shrink",
  "model": {
   "QB": {
    "gamma": 0,
    "beta": {},
    "gain": 0,
-   "seasons": {}
+   "seasons": {
+    "2018": 0,
+    "2019": 0,
+    "2020": 0,
+    "2021": 0,
+    "2022": 0,
+    "2023": 0,
+    "2024": 0,
+    "2025": 0,
+    "2026": 0
+   }
   },
   "RB": {
    "gamma": 0,
    "beta": {},
    "gain": 0,
-   "seasons": {}
+   "seasons": {
+    "2018": 0,
+    "2019": 0,
+    "2020": 0,
+    "2021": 0,
+    "2022": 0,
+    "2023": 0,
+    "2024": 0,
+    "2025": 0,
+    "2026": 0
+   }
   },
   "WR": {
    "gamma": 0,
    "beta": {},
    "gain": 0,
-   "seasons": {}
+   "seasons": {
+    "2018": 0,
+    "2019": 0,
+    "2020": 0,
+    "2021": 0,
+    "2022": 0,
+    "2023": 0,
+    "2024": 0,
+    "2025": 0,
+    "2026": 0
+   }
   },
   "TE": {
    "gamma": 0,
    "beta": {},
    "gain": 0,
-   "seasons": {}
+   "seasons": {
+    "2018": 0,
+    "2019": 0,
+    "2020": 0,
+    "2021": 0,
+    "2022": 0,
+    "2023": 0,
+    "2024": 0,
+    "2025": 0,
+    "2026": 0
+   }
   }
  },
  "summary": {
-  "experts": 0,
-  "projection": 0,
-  "ecrSleeper": 0,
-  "mix": 0,
-  "shs": 0
+  "experts": 67.5,
+  "projection": 67.5,
+  "ecrSleeper": 67.5,
+  "mix": 67.5,
+  "shs": 67.5
  },
- "perSeason": [],
- "factors": [],
- "calls": null
+ "perSeason": [
+  {
+   "season": 2018,
+   "weeks": 16,
+   "players": 2796,
+   "experts": 69.7,
+   "projection": 69.7,
+   "ecrSleeper": 69.7,
+   "mix": 69.7,
+   "shs": 69.7
+  },
+  {
+   "season": 2019,
+   "weeks": 16,
+   "players": 3006,
+   "experts": 67,
+   "projection": 67,
+   "ecrSleeper": 67,
+   "mix": 67,
+   "shs": 67
+  },
+  {
+   "season": 2020,
+   "weeks": 16,
+   "players": 3043,
+   "experts": 65.7,
+   "projection": 65.7,
+   "ecrSleeper": 65.7,
+   "mix": 65.7,
+   "shs": 65.7
+  },
+  {
+   "season": 2021,
+   "weeks": 17,
+   "players": 3222,
+   "experts": 66.5,
+   "projection": 66.5,
+   "ecrSleeper": 66.5,
+   "mix": 66.5,
+   "shs": 66.5
+  },
+  {
+   "season": 2022,
+   "weeks": 17,
+   "players": 3235,
+   "experts": 66.9,
+   "projection": 66.9,
+   "ecrSleeper": 66.9,
+   "mix": 66.9,
+   "shs": 66.9
+  },
+  {
+   "season": 2023,
+   "weeks": 17,
+   "players": 3253,
+   "experts": 68.3,
+   "projection": 68.3,
+   "ecrSleeper": 68.3,
+   "mix": 68.3,
+   "shs": 68.3
+  },
+  {
+   "season": 2024,
+   "weeks": 17,
+   "players": 3260,
+   "experts": 67.1,
+   "projection": 67.1,
+   "ecrSleeper": 67.1,
+   "mix": 67.1,
+   "shs": 67.1
+  },
+  {
+   "season": 2025,
+   "weeks": 17,
+   "players": 3274,
+   "experts": 67.7,
+   "projection": 67.7,
+   "ecrSleeper": 67.7,
+   "mix": 67.7,
+   "shs": 67.7
+  },
+  {
+   "season": 2026,
+   "weeks": 10,
+   "players": 1905,
+   "experts": 68.5,
+   "projection": 68.5,
+   "ecrSleeper": 68.5,
+   "mix": 68.5,
+   "shs": 68.5
+  }
+ ],
+ "factors": [
+  {
+   "key": "gap",
+   "byPos": {
+    "QB": 0,
+    "RB": 0,
+    "WR": 0,
+    "TE": 0
+   },
+   "kept": []
+  },
+  {
+   "key": "inj",
+   "byPos": {
+    "QB": -0.05,
+    "RB": -0.06,
+    "WR": 0.01,
+    "TE": -0.03
+   },
+   "kept": []
+  },
+  {
+   "key": "matchup",
+   "byPos": {
+    "QB": -0.15,
+    "RB": -0.07,
+    "WR": -0.11,
+    "TE": -0.22
+   },
+   "kept": []
+  },
+  {
+   "key": "vegas",
+   "byPos": {
+    "QB": 0.22,
+    "RB": -0.12,
+    "WR": -0.12,
+    "TE": -0.02
+   },
+   "kept": []
+  },
+  {
+   "key": "script",
+   "byPos": {
+    "QB": 0.04,
+    "RB": -0.11,
+    "WR": -0.12,
+    "TE": -0.14
+   },
+   "kept": []
+  },
+  {
+   "key": "ppg",
+   "byPos": {
+    "QB": -0.15,
+    "RB": -0.1,
+    "WR": -0.13,
+    "TE": -0.1
+   },
+   "kept": []
+  },
+  {
+   "key": "snap",
+   "byPos": {
+    "RB": -0.12,
+    "WR": -0.1,
+    "TE": -0.09
+   },
+   "kept": []
+  },
+  {
+   "key": "xfp",
+   "byPos": {
+    "QB": -0.18,
+    "RB": -0.12,
+    "WR": -0.11,
+    "TE": -0.14
+   },
+   "kept": []
+  },
+  {
+   "key": "track",
+   "byPos": {
+    "QB": -0.15,
+    "RB": -0.08,
+    "WR": -0.1,
+    "TE": -0.06
+   },
+   "kept": []
+  },
+  {
+   "key": "adv",
+   "byPos": {
+    "QB": -0.11,
+    "RB": -0.13,
+    "WR": -0.11,
+    "TE": -0.22
+   },
+   "kept": []
+  },
+  {
+   "key": "chart",
+   "byPos": {
+    "QB": -0.13,
+    "RB": -0.07,
+    "WR": -0.11,
+    "TE": -0.09
+   },
+   "kept": []
+  }
+ ],
+ "calls": {
+  "flipped": 0,
+  "right": null
+ },
+ "anchor": "sleeper"
 }
