@@ -16,7 +16,7 @@
  * shsStack.json. All inputs come from data available before kickoff.
  */
 import type { LeagueContext } from "./league";
-import STACK from "./shsStack.json";
+import { STACK_RESEARCH as STACK } from "./research";
 
 export const STACK_POS = ["QB", "RB", "WR", "TE"] as const;
 

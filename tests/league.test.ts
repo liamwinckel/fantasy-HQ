@@ -320,7 +320,7 @@ describe.skipIf(!have)("league context on fixtures", () => {
     expect(Math.abs(a.pct!)).toBeLessThanOrEqual(50);
   });
 
-  it("backtest replays past weeks without future data and grades SHS AI vs experts", async () => {
+  it.skipIf(process.env.NEXT_PUBLIC_EDITION !== "personal")("backtest replays past weeks without future data and grades SHS AI vs experts", async () => {
     const { runBacktest } = await import("@/lib/services/backtest");
     const ctx = await mod.getLeagueContext("fx3", { userId: "389682598735060992" });
     const S = path.join(dir, "sleeper");
@@ -417,5 +417,28 @@ describe.skipIf(!have)("league context on fixtures", () => {
     expect(solo.memory.topic).toBe("trade");
     const { suggestionsFor } = await import("@/lib/services/ask");
     expect(suggestionsFor(ctx).length).toBeGreaterThan(5);
+  });
+});
+
+describe("public edition", () => {
+  it.skipIf(process.env.NEXT_PUBLIC_EDITION === "personal")("loads no FantasyPros data and ranks from Sleeper's projections", async () => {
+    const { PUBLIC } = await import("../src/lib/edition");
+    const { consensus, ecrWeekly, valuesHistory } = await import("../src/lib/nflverse");
+    expect(PUBLIC).toBe(true);
+    await expect(consensus()).rejects.toThrow();
+    await expect(ecrWeekly("2026")).rejects.toThrow();
+    await expect(valuesHistory()).rejects.toThrow();
+    const { sleeperBaseline } = await import("../src/lib/engine/sleeperRanks");
+    const players = [
+      { id: "a", pos: "WR" }, { id: "b", pos: "WR" }, { id: "c", pos: "RB" },
+    ] as unknown as Parameters<typeof sleeperBaseline>[0];
+    const pr = (median: number, w: Record<number, number>) => ({ median, byWeek: w });
+    const projections = new Map([["a", pr(10, { 5: 10, 6: 10 })], ["b", pr(14, { 5: 14, 6: 2 })], ["c", pr(8, { 5: 8, 6: 8 })]]) as unknown as Parameters<typeof sleeperBaseline>[1];
+    const values = new Map([["a", { redraft: 50, dynasty: 70 }], ["b", { redraft: 40, dynasty: 80 }], ["c", { redraft: 60, dynasty: 20 }]]) as unknown as Parameters<typeof sleeperBaseline>[2];
+    const b = sleeperBaseline(players, projections, values, 5);
+    expect(b.b.w).toBe(1); expect(b.a.w).toBe(2); expect(b.c.w).toBe(1); // week: by this week's projection, per position
+    expect(b.a.rp).toBe(1); expect(b.b.rp).toBe(2);                      // rest of season: 20 vs 16
+    expect(b.c.ro).toBe(1); expect(b.b.do).toBe(1); expect(b.b.dp).toBe(1); // overall by value
+    expect(b.a.v1).toBeUndefined();                                       // no market values
   });
 });

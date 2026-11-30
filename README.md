@@ -45,6 +45,26 @@ on one device and **Import** on another to carry them over.
 - **Power score**: 45% lineup strength + 35% rest-of-season strength + 20% points per game.
 - **Odds**: 4,000 simulated seasons on Sleeper's remaining schedule.
 
+## Editions
+
+| | Public (default, what's deployed) | Personal |
+|---|---|---|
+| Ranking baseline | Sleeper's projection order, in your scoring | FantasyPros expert consensus (ECR) |
+| Dynasty / trade values | SHS dynasty model | DynastyProcess market values (from FantasyPros) blended with the model |
+| SHS AI formula | Refitted on Sleeper's projections (`src/lib/services/public/`, workflow *SHS AI research (public)*) | Fitted on expert ranks |
+| FantasyPros / DynastyProcess data | Never downloaded, built or shipped | Yes |
+
+The public edition is the one that's live and the one inside the iPhone app (`ios/`). The personal edition is for
+running on your own computer only:
+
+```bash
+NEXT_PUBLIC_EDITION=personal npm run data   # also downloads FantasyPros ECR + DynastyProcess values
+NEXT_PUBLIC_EDITION=personal npm run dev    # http://localhost:3000
+```
+
+The exact app as it was before the public edition (Nov 30, 2026) is saved on the `personal` branch:
+`git checkout personal && npm install && npm run data && npm run dev`.
+
 ## Develop
 
 ```bash

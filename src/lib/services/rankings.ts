@@ -3,6 +3,7 @@
  * agree: for week / rest of season, his Sleeper projection vs the projection of the player at his expert rank;
  * for dynasty, the SHS model's dynasty value vs the model value at his expert rank. +20% = we like him more.
  */
+import { PUBLIC } from "../edition";
 import type { LeagueContext } from "./league";
 import { isSuperflex } from "../engine/positions";
 import { scoreSleeperStats } from "../engine/scoring";
@@ -124,6 +125,13 @@ export function rankings(ctx: LeagueContext, scope: RankScope, opts: RankOpts = 
       ecrAll: scope === "dynasty" ? (sf ? c?.dsf ?? c?.do : c?.do) ?? null : null,
     });
   }
+  // Public edition: the baseline rank is Sleeper's own projection order at each position, in this scoring (so the
+  // modifiers above re-rank it too). Dynasty keeps the SHS dynasty model's order from the league context.
+  if (PUBLIC && scope !== "dynasty") {
+    const g = new Map<string, RankRow[]>();
+    for (const r of rows) { r.ecr = null; if (r.pts > 0.05) (g.get(r.pos) ?? g.set(r.pos, []).get(r.pos)!).push(r); }
+    for (const arr of g.values()) arr.sort((a, b) => b.pts - a.pts).forEach((r, i) => (r.ecr = i + 1));
+  }
   // Ranks within each position: SHS (by pts / model value) and experts.
   const byPos = new Map<string, RankRow[]>();
   for (const r of rows) (byPos.get(r.pos) ?? byPos.set(r.pos, []).get(r.pos)!).push(r);
@@ -166,7 +174,8 @@ export function rankings(ctx: LeagueContext, scope: RankScope, opts: RankOpts = 
       const e = arr.filter((r) => r.ecrPos !== null && r.ecrPos <= 40).map((r) => extra.get(r.id) ?? 0).sort((a, b) => a - b);
       medEdge.set(pos, e.length ? e[Math.floor(e.length / 2)] : 0);
     }
-    const edge = (r: RankRow) => (extra.has(r.id) ? (extra.get(r.id)! - (medEdge.get(r.pos) ?? 0)) : 0);
+    // (Public edition: the baseline is already in this league's scoring, so there is no edge to add.)
+    const edge = (r: RankRow) => (PUBLIC ? 0 : extra.has(r.id) ? (extra.get(r.id)! - (medEdge.get(r.pos) ?? 0)) : 0);
     const key = (r: RankRow) => (r.ecrPos !== null ? ((conv.get(r.id) ?? 0) + edge(r)) * kf(r) + 1e6 : (r.pts || 0) * kf(r));
     // Equal converted points (common: projections are rounded) keep the experts' order within a position.
     rows.sort((a, b) => key(b) - key(a) || (a.pos === b.pos ? (a.ecrPos ?? 1e9) - (b.ecrPos ?? 1e9) : 0) || b.pts - a.pts);

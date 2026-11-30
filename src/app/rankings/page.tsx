@@ -1,5 +1,6 @@
 "use client";
 
+import { BASE_NAME, BASE_SHORT, PUBLIC } from "@/lib/edition";
 import { useDeferredValue, useMemo, useState } from "react";
 import { ChevronDown, ChevronRight, Search } from "lucide-react";
 import { Sheet } from "@/components/Sheet";
@@ -68,8 +69,8 @@ export function Factors({ a }: { a: ShsAi }) {
   return (
     <>
     {a.mode === "custom"
-      ? <p className="mb-2 text-[11px] text-muted">Custom mix: {pc(a.blend.expert)} expert rank{a.blend.sleeper ? ` · ${pc(a.blend.sleeper)} projection` : ""}{a.blend.market ? ` · ${pc(a.blend.market)} betting lines` : ""} · {pc(a.blend.factors)} SHS factors</p>
-      : <p className="mb-2 text-[11px] text-muted">SHS formula: his expert-rank value, moved only by what has beaten the experts in past seasons{a.blend.market ? `, with ${pc(a.blend.market)} from betting lines` : ""}. {a.parts.filter((x) => Math.abs(x.effect) >= 0.005).map((x) => `${label(x.key)} ${x.effect > 0 ? "+" : "−"}${Math.abs(Math.round(x.effect * 1000) / 10)}%`).join(" · ") || "Nothing moved him."} Dim rows are tracked but have no proven edge.</p>}
+      ? <p className="mb-2 text-[11px] text-muted">Custom mix: {pc(a.blend.expert)} {PUBLIC ? "Sleeper rank" : "expert rank"}{!PUBLIC && a.blend.sleeper ? ` · ${pc(a.blend.sleeper)} projection` : ""}{a.blend.market ? ` · ${pc(a.blend.market)} betting lines` : ""} · {pc(a.blend.factors)} SHS factors</p>
+      : <p className="mb-2 text-[11px] text-muted">SHS formula: his {PUBLIC ? "Sleeper-rank" : "expert-rank"} value, moved only by what has beaten {PUBLIC ? "Sleeper's projections" : "the experts"} in past seasons{a.blend.market ? `, with ${pc(a.blend.market)} from betting lines` : ""}. {a.parts.filter((x) => Math.abs(x.effect) >= 0.005).map((x) => `${label(x.key)} ${x.effect > 0 ? "+" : "−"}${Math.abs(Math.round(x.effect * 1000) / 10)}%`).join(" · ") || "Nothing moved him."} Dim rows are tracked but have no proven edge.</p>}
     <ul className="flex flex-col gap-1.5">
       {rowsF.map((f) => (
         <li key={f.key} className={cx("text-[11px]", a.mode !== "custom" && f.key !== "market" && !a.parts.some((x) => x.key === f.key) && "opacity-50")}>
@@ -164,9 +165,11 @@ function RankingsBody({ league, ctx, sp }: LeagueData) {
     <div className="flex flex-col gap-4">
       <PageHeader eyebrow={`${league.name} · ${formatLabel(league)} · ${ctx.scoring}`} title="Rankings"
         info={<>
-          <b>ECR</b> (default order) = FantasyPros&apos; expert consensus, the average of dozens of analysts, via DynastyProcess{dates ? ` (updated ${scope === "week" ? dates.weekly : dates.ecr})` : ""}.
+          {PUBLIC
+            ? <><b>SLP</b> (default order) = {dyn ? <>the SHS dynasty model&apos;s order</> : <>Sleeper&apos;s projection order at each position, in your scoring</>}.</>
+            : <><b>ECR</b> (default order) = FantasyPros&apos; expert consensus, the average of dozens of analysts, via DynastyProcess{dates ? ` (updated ${scope === "week" ? dates.weekly : dates.ecr})` : ""}.</>}
           {" "}<b>{dyn ? "Value" : "Pts"}</b> = {dyn ? <>dynasty trade value in this league (0–100{ctx.superflex ? ", superflex" : ""})</> : <>Sleeper&apos;s projection in your scoring, {scope === "week" ? `Week ${w0}` : `Weeks ${w0}–${ctx.lastWeek}`}</>}.
-          {" "}<b>SHS</b> = SHS AI&apos;s agreement with the experts: <b className="text-pos">+</b> = better than his expert rank, <b className="text-neg">−</b> = worse. Tap the ⓘ on the SHS column for what goes into it, or a player to see each factor.
+          {" "}<b>SHS</b> = SHS AI&apos;s agreement with {PUBLIC ? "that baseline" : "the experts"}: <b className="text-pos">+</b> = better than his {PUBLIC ? "baseline" : "expert"} rank, <b className="text-neg">−</b> = worse. Tap the ⓘ on the SHS column for what goes into it, or a player to see each factor.
         </>}>
         <TabSwitch label="Rankings span" value={scopeNow} onChange={(v) => { set({ scope: v === "week" ? undefined : v }, true); setLimit(75); }}
           options={[{ value: "week", label: "Week", sub: `Week ${w0}` }, { value: "ros", label: "Season", sub: `Weeks ${w0}–${ctx.lastWeek}` }, { value: "dynasty", label: "Dynasty", sub: "Long term" }]} />
@@ -174,9 +177,9 @@ function RankingsBody({ league, ctx, sp }: LeagueData) {
       </PageHeader>
 
       {/* SHS AI results in one compact strip; tap a row for the full detail. */}
-      {(scope === "week" || acc.data) && (
+      {((scope === "week" && !PUBLIC) || acc.data) && (
         <div className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-panel">
-          {scope === "week" && <BacktestCard ctx={ctx} compact />}
+          {scope === "week" && !PUBLIC && <BacktestCard ctx={ctx} compact />}
           {acc.data && <TrackRow a={acc.data} />}
         </div>
       )}
@@ -198,7 +201,7 @@ function RankingsBody({ league, ctx, sp }: LeagueData) {
         {!dyn && (
           <p className="text-[11px] leading-relaxed text-muted">
             Points use this league&apos;s scoring: <span className="font-semibold text-fg">{rules.join(" · ")}</span>.
-            {by === "pts" ? " Ordered by projected points in that scoring." : " Expert order is converted to your scoring across positions; tap the Pts column to rank purely by points."}
+            {by === "pts" ? " Ordered by projected points in that scoring." : (PUBLIC ? " Positions are compared by projected points; tap the Pts column to rank purely by points." : " Expert order is converted to your scoring across positions; tap the Pts column to rank purely by points.")}
             {" "}Trend lines = his last 6 games on the same scale for every player at his position; dashed = the startable line at that position in this league; end dot green if his latest game cleared it.
           </p>
         )}
@@ -212,7 +215,7 @@ function RankingsBody({ league, ctx, sp }: LeagueData) {
 
       <section className="overflow-hidden rounded-xl border border-line bg-panel">
         <div className={cx("grid items-center gap-1.5 sm:gap-2 border-b border-line px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-muted sm:px-4", cols)}>
-          <SortHead k="experts" by={by} desc={desc} onSort={sortBy}>ECR</SortHead>
+          <SortHead k="experts" by={by} desc={desc} onSort={sortBy}>{BASE_SHORT}</SortHead>
           <SortHead k="ai" by={by} desc={desc} onSort={sortBy} className="justify-center">SHS</SortHead>
           <SortHead k="name" by={by} desc={desc} onSort={sortBy} className="justify-start">Player</SortHead>
           <span className="hidden sm:block">{dyn ? "Profile" : "Projected stats"}</span>
@@ -230,7 +233,7 @@ function RankingsBody({ league, ctx, sp }: LeagueData) {
                 <span className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full border border-acc/50 bg-acc-soft text-[10px] font-extrabold text-acc-ink">{r.name.split(" ")[1] ?? "PK"}</span>
                 <div className="min-w-0">
                   <div className="truncate text-sm font-semibold">{r.name}</div>
-                  <div className="truncate text-[11px] text-muted"><span className={cx(r.mine && "font-semibold text-acc-ink")}>{r.owner}</span>{r.opp ? ` · ${r.opp}` : ""}{r.ecrAll ? ` · experts rank it like #${Math.round(r.ecrAll)} overall` : " · pick model"}</div>
+                  <div className="truncate text-[11px] text-muted"><span className={cx(r.mine && "font-semibold text-acc-ink")}>{r.owner}</span>{r.opp ? ` · ${r.opp}` : ""}{r.ecrAll ? ` · ${PUBLIC ? "valued" : "experts rank it"} like #${Math.round(r.ecrAll)} overall` : " · pick model"}</div>
                 </div>
               </div>
               <div className="hidden text-xs text-muted sm:block">Rookie pick</div>
@@ -268,7 +271,7 @@ function RankingsBody({ league, ctx, sp }: LeagueData) {
             {open === r.id && (
               <li className="fhq-in bg-panel2/40 px-3 py-3 sm:px-4">
                 <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <span className="flex items-center gap-2"><b>Experts {r.pos}{r.ecrPos ?? "–"} → SHS AI {r.pos}{ai.get(r.id)!.rank}</b><MovePill move={rankMove(ai.get(r.id))} /></span>
+                  <span className="flex items-center gap-2"><b>{BASE_NAME} {r.pos}{r.ecrPos ?? "–"} → SHS AI {r.pos}{ai.get(r.id)!.rank}</b><MovePill move={rankMove(ai.get(r.id))} /></span>
                   <span className="text-muted">bars: − worse than his rank · + better</span>
                 </div>
                 <Factors a={ai.get(r.id)!} />
@@ -292,7 +295,7 @@ function TrackRow({ a }: { a: NonNullable<Awaited<ReturnType<typeof accuracy>>> 
     <>
       <button type="button" onClick={() => setOpen(true)} className="flex w-full items-center gap-3 px-3 py-2.5 text-left active:bg-panel2">
         <span className={cx("h-2.5 w-2.5 shrink-0 rounded-full", d > 0 ? "bg-pos" : d < 0 ? "bg-neg" : "bg-muted")} />
-        <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">Live track record</span><span className="block truncate text-[11px] text-muted">{a.weeks.length} week{a.weeks.length === 1 ? "" : "s"} · SHS AI {a.shs.toFixed(1)}% vs experts {a.experts.toFixed(1)}%</span></span>
+        <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">Live track record</span><span className="block truncate text-[11px] text-muted">{a.weeks.length} week{a.weeks.length === 1 ? "" : "s"} · SHS AI {a.shs.toFixed(1)}% vs {BASE_NAME.toLowerCase()} {a.experts.toFixed(1)}%</span></span>
         <span className={cx("num shrink-0 text-sm font-bold", d > 0 ? "text-pos" : d < 0 ? "text-neg" : "text-muted")}>{d > 0 ? `+${d}` : d}</span>
         <ChevronRight size={16} className="shrink-0 text-muted" />
       </button>
@@ -316,7 +319,7 @@ function TrackRecord({ a }: { a: NonNullable<Awaited<ReturnType<typeof accuracy>
         <h2 className="text-[11px] font-bold uppercase tracking-widest text-muted">Live track record (incl. betting lines & weather)</h2>
         <span className="text-[11px] text-muted">{a.weeks.length} week{a.weeks.length === 1 ? "" : "s"} · {a.pairs.toLocaleString()} matchups</span>
       </div>
-      <div className="grid grid-cols-3 gap-2">{cell("Experts", a.experts)}{cell("SHS AI", a.shs)}{cell("Projection", a.sleeper)}</div>
+      <div className={cx("grid gap-2", PUBLIC ? "grid-cols-2" : "grid-cols-3")}>{cell(BASE_NAME, a.experts)}{cell("SHS AI", a.shs)}{!PUBLIC && cell("Projection", a.sleeper)}</div>
       <p className="mt-2 text-[11px] text-muted">How often each ranking put the higher scorer first, comparing every pair of players at a position (saved on this device before kickoff each week).{a.weeks.length >= 3 ? " SHS AI is now tuning its factor weights from these results." : " Factor auto-tuning starts after 3 graded weeks."}</p>
     </section>
   );
@@ -353,7 +356,7 @@ function Modifiers({ scope, opt, lo, keeper, set, reset }: { scope: RankScope; o
       </div>
       <p className="text-[10px] text-muted">
         <span className="mr-1 inline-block h-1 w-1 rounded-full bg-acc align-middle" />= your league&apos;s setting.{" "}
-        {scope === "ros" && keeper ? "Keeper cost moves bargain keepers (cheap round for what they're worth next year) up and overpriced ones down: Some ≈ up to 25%, Full ≈ up to 50%. " : ""}{scope === "dynasty" ? "Superflex uses FantasyPros' superflex dynasty list. TE premium has no expert list, so TEs are raised by how much the premium adds to their scoring (more catches, bigger boost)." : "Changing these re-scores every projection."}
+        {scope === "ros" && keeper ? "Keeper cost moves bargain keepers (cheap round for what they're worth next year) up and overpriced ones down: Some ≈ up to 25%, Full ≈ up to 50%. " : ""}{scope === "dynasty" ? PUBLIC ? "Dynasty values come from the SHS dynasty model, built for this league's format. TE premium raises TEs by how much it adds to their scoring (more catches, bigger boost)." : "Superflex uses FantasyPros' superflex dynasty list. TE premium has no expert list, so TEs are raised by how much the premium adds to their scoring (more catches, bigger boost)." : "Changing these re-scores every projection."}
         {changed && <button type="button" onClick={reset} className="ml-1 font-semibold text-acc-ink underline">Back to league settings</button>}
       </p>
     </div>
@@ -404,7 +407,7 @@ function PointsBreakdown({ ctx, r, scope, opt, dist, grade }: { ctx: LeagueData[
       <div className="text-xs leading-relaxed">
         <div className="mb-1 font-bold">Where {r.value.toFixed(0)} comes from</div>
         {raw !== null ? <p className="text-muted">FantasyPros dynasty {opt.sf ? "superflex" : "1QB"} rank{c?.dp ? ` (${r.pos}${Math.round(c.dp)})` : ""}, turned into a trade value where the top asset = 100.{r.pos === "TE" && opt.tep ? ` TE premium +${opt.tep}: raised for his catch volume.` : ""}</p>
-          : <p className="text-muted">Not covered by the expert market, so this is the SHS model&apos;s value on the same scale.</p>}
+          : <p className="text-muted">{PUBLIC ? <>The SHS dynasty model: his projected points per game, aged forward with his position&apos;s age curve and adjusted for role, durability and contract, turned into a trade value where the top asset = 100.</> : <>Not covered by the expert market, so this is the SHS model&apos;s value on the same scale.</>}</p>}
         <div className="mt-2 grid grid-cols-3 gap-2 text-center">
           <div className="rounded-lg bg-panel px-2 py-1.5"><div className="text-[10px] text-muted">Age</div><b>{r.age ? Math.floor(r.age) : "—"}</b></div>
           <div className="rounded-lg bg-panel px-2 py-1.5"><div className="text-[10px] text-muted">Experience</div><b>{r.yearsExp === 0 ? "Rookie" : r.yearsExp != null ? `${r.yearsExp} yrs` : "—"}</b></div>

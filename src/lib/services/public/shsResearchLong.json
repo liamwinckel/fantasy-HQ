@@ -1,0 +1,49 @@
+{
+ "generatedAt": null,
+ "ros": {
+  "note": "Public edition: rest-of-season and dynasty factors are tracked and shown, but not weighted until they are fitted on the Sleeper baseline.",
+  "seasons": [],
+  "rows": 0,
+  "model": {
+   "QB": {
+    "beta": {},
+    "gain": 0
+   },
+   "RB": {
+    "beta": {},
+    "gain": 0
+   },
+   "WR": {
+    "beta": {},
+    "gain": 0
+   },
+   "TE": {
+    "beta": {},
+    "gain": 0
+   }
+  }
+ },
+ "dynasty": {
+  "note": "Public edition: rest-of-season and dynasty factors are tracked and shown, but not weighted until they are fitted on the Sleeper baseline.",
+  "seasons": [],
+  "rows": 0,
+  "model": {
+   "QB": {
+    "beta": {},
+    "gain": 0
+   },
+   "RB": {
+    "beta": {},
+    "gain": 0
+   },
+   "WR": {
+    "beta": {},
+    "gain": 0
+   },
+   "TE": {
+    "beta": {},
+    "gain": 0
+   }
+  }
+ }
+}

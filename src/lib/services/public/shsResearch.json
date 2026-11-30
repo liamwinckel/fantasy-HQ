@@ -1,0 +1,46 @@
+{
+ "generatedAt": null,
+ "projSource": "sleeper",
+ "anchor": "sleeper",
+ "pending": true,
+ "seasons": [],
+ "rows": 0,
+ "weeks": 0,
+ "method": "pairwise logistic, leave-one-season-out, forward selection, 25% shrink",
+ "model": {
+  "QB": {
+   "gamma": 0,
+   "beta": {},
+   "gain": 0,
+   "seasons": {}
+  },
+  "RB": {
+   "gamma": 0,
+   "beta": {},
+   "gain": 0,
+   "seasons": {}
+  },
+  "WR": {
+   "gamma": 0,
+   "beta": {},
+   "gain": 0,
+   "seasons": {}
+  },
+  "TE": {
+   "gamma": 0,
+   "beta": {},
+   "gain": 0,
+   "seasons": {}
+  }
+ },
+ "summary": {
+  "experts": 0,
+  "projection": 0,
+  "ecrSleeper": 0,
+  "mix": 0,
+  "shs": 0
+ },
+ "perSeason": [],
+ "factors": [],
+ "calls": null
+}

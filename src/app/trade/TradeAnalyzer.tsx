@@ -1,5 +1,6 @@
 "use client";
 
+import { T } from "@/lib/edition";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowDown, ArrowUp, ChevronDown, Minus, Plus, Search, X } from "lucide-react";
 import { PlayerLink } from "@/components/PlayerCard";
@@ -668,7 +669,7 @@ function AiTake({ ai, aSends, bSends, teams, me, partner, partnerName, mode }: {
   if (!all.length) return null;
   return (
     <div className="flex flex-col gap-2">
-      <p className="text-[11px] text-muted">SHS AI = each player&apos;s value vs his expert rank ({mode === "dynasty" ? "dynasty" : "rest of season"}). Nudging values by it moves the deal <b className={cx("num", shift > 0.5 ? "text-pos" : shift < -0.5 ? "text-neg" : "text-fg")}>{shift >= 0 ? "+" : "−"}{tv(Math.abs(shift))}</b> toward {shift >= 0 ? "you" : partnerName}. It doesn&apos;t change the verdict.</p>
+      <p className="text-[11px] text-muted">SHS AI = each player&apos;s value vs his {T.expertRank} ({mode === "dynasty" ? "dynasty" : "rest of season"}). Nudging values by it moves the deal <b className={cx("num", shift > 0.5 ? "text-pos" : shift < -0.5 ? "text-neg" : "text-fg")}>{shift >= 0 ? "+" : "−"}{tv(Math.abs(shift))}</b> toward {shift >= 0 ? "you" : partnerName}. It doesn&apos;t change the verdict.</p>
       <ul className="grid gap-1.5 sm:grid-cols-2">
         {all.map((x) => (
           <li key={x.id} className="flex items-center justify-between gap-2 rounded-lg bg-panel2 px-3 py-2 text-sm">

@@ -554,6 +554,14 @@ async function main() {
     write(`markets-history-${s}.json`, JSON.stringify({ season: s, weeks }));
   }]);
 
+  // Public edition (default): FantasyPros / DynastyProcess files are never built or published.
+  const PERSONAL_ONLY: Record<string, string[]> = { "values history": ["values-history.json"], consensus: ["consensus.json"], "ecr history": seasons.map((x) => `ecr-weekly-${x}.json`) };
+  const personal = process.env.NEXT_PUBLIC_EDITION === "personal";
+  if (!personal) {
+    for (const files of Object.values(PERSONAL_ONLY)) for (const f of files) fs.rmSync(path.join(OUT, f), { force: true });
+    for (let i = jobs.length - 1; i >= 0; i--) if (PERSONAL_ONLY[jobs[i][0]]) jobs.splice(i, 1);
+    console.log("Public edition: skipping FantasyPros / DynastyProcess data (set NEXT_PUBLIC_EDITION=personal for it).");
+  }
   const failed: string[] = [];
   const only = process.argv.includes("--only") ? process.argv[process.argv.indexOf("--only") + 1] : null;
   for (const [name, job] of jobs) {

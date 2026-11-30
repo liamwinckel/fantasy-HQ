@@ -13,6 +13,7 @@
  *   Rest of season: schedule ahead · injury outlook
  *   Dynasty: age cliff · team situation · coaching · usage · snap share · durability · draft & combine · college
  */
+import { PUBLIC } from "../edition";
 import type { LeagueContext } from "./league";
 import type { RankRow, RankScope } from "./rankings";
 import type { GameWeather } from "../weather";
@@ -21,7 +22,7 @@ import { DEFAULT_SHS, getSettings } from "../settings";
 import { getTuning } from "./accuracy";
 import { marketPoints } from "../markets";
 import { DOMINATOR_AVG, type CollegeProfile } from "../cfbd";
-import RESEARCH_JSON from "./shsResearch.json";
+import { WEEK_RESEARCH as RESEARCH_JSON } from "./research";
 import { MAX_TILT, rankMoveLimit, shsFormula } from "./shsModel";
 import { basePreds, deltas, stackInputs, stackModel } from "./shsStack";
 import { qbFeat, qbInputs, qbModel } from "./shsQb";
@@ -358,7 +359,8 @@ export function shsAi(ctx: LeagueContext, rows: RankRow[], scope: RankScope, wea
       const wsum = factors.reduce((a, x) => a + x.weight, 0);
       const F = wsum ? factors.reduce((a, x) => a + x.value * x.weight, 0) / wsum : 0;
       const w = market && scope === "week" ? cfg.mixLines : { ...cfg.mix, markets: 0 };
-      const pw = { ecr: w.ecr, sleeper: second !== null ? w.sleeper : 0, markets: market ? w.markets : 0, factors: factors.length ? w.factors : 0 };
+      // Public edition: the baseline already is Sleeper's projection, so its share joins the baseline's.
+      const pw = { ecr: w.ecr + (PUBLIC && second !== null ? w.sleeper : 0), sleeper: second !== null && !PUBLIC ? w.sleeper : 0, markets: market ? w.markets : 0, factors: factors.length ? w.factors : 0 };
       const tot = pw.ecr + pw.sleeper + pw.markets + pw.factors || 1;
       blend = { expert: pw.ecr / tot, sleeper: pw.sleeper / tot, market: pw.markets / tot, factors: pw.factors / tot };
       rating = blend.expert * ecrRating + blend.sleeper * (second ?? ecrRating) + blend.market * (market?.pts ?? ecrRating) + blend.factors * ecrRating * (1 + F);

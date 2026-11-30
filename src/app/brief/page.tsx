@@ -1,6 +1,7 @@
 "use client";
 
 /** Weekly brief: last week's recap (including how SHS AI, the experts and projections did) and this week's preview. */
+import { PUBLIC } from "@/lib/edition";
 import { useMemo } from "react";
 import { LeaguePage, type LeagueData } from "@/components/AppData";
 import { formatLabel } from "@/lib/services/portfolio";
@@ -86,7 +87,7 @@ function Brief({ league, ctx }: LeagueData) {
         </Card>
       )}
 
-      {last >= 1 && (
+      {last >= 1 && !PUBLIC && (
         <Card title={`How the models did · week ${last}`} info={<>Every player ranked at QB, RB, WR and TE who played. <b>Picks right</b> = for every pair at a position, how often the ranking had the higher scorer first. <b>Avg miss</b> = average points off per player. SHS AI here is the replay with only pre-kickoff information (no betting lines or weather, which have no history).</>}>
           {bt.loading && <p className="text-sm text-muted">Grading week {last}…</p>}
           {!bt.loading && !btw && <p className="text-sm text-muted">No expert rankings saved for week {last} yet, so it can&apos;t be graded.</p>}
@@ -126,7 +127,7 @@ function Brief({ league, ctx }: LeagueData) {
           )}
           <ul className="flex flex-col gap-2">
             {swaps.map((x, i) => <Line key={i}><b>Lineup:</b> start <PlayerLink id={x.inId} name={x.inName} />{x.slot ? ` at ${x.slot}` : ""}{x.outId ? `, bench ${x.outName}` : ""} ({signed(x.gain)} pts).</Line>)}
-            {up.length > 0 && <Line><b>SHS AI likes more than the experts:</b> {up.map((id, i) => <span key={id}>{i ? ", " : ""}<PlayerLink id={id} name={name(id)} /> <AiChip v={ai.get(id)!.pct} ai={ai.get(id)} name={name(id)} /></span>)}</Line>}
+            {up.length > 0 && <Line><b>SHS AI likes more than {PUBLIC ? "Sleeper" : "the experts"}:</b> {up.map((id, i) => <span key={id}>{i ? ", " : ""}<PlayerLink id={id} name={name(id)} /> <AiChip v={ai.get(id)!.pct} ai={ai.get(id)} name={name(id)} /></span>)}</Line>}
             {down.length > 0 && <Line><b>SHS AI is cooler on:</b> {down.map((id, i) => <span key={id}>{i ? ", " : ""}<PlayerLink id={id} name={name(id)} /> <AiChip v={ai.get(id)!.pct} ai={ai.get(id)} name={name(id)} /></span>)}</Line>}
             {hurt.length > 0 && <Line><b>Injuries:</b> {hurt.map((p, i) => <span key={p.id}>{i ? ", " : ""}<PlayerLink id={p.id} name={p.name} /> <InjuryChip status={p.injury} /></span>)}</Line>}
             {adds.length > 0 && <Line><b>Waiver targets:</b> {adds.map((w, i) => <span key={w.player.id}>{i ? ", " : ""}<PlayerLink id={w.player.id} name={w.player.name} /></span>)}</Line>}

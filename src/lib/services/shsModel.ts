@@ -14,8 +14,7 @@
 
 /** Most spots SHS AI may move a player from his expert rank: 1 near the top, growing slowly further down (max 5). */
 export const rankMoveLimit = (ecr: number) => Math.max(1, Math.min(5, Math.round(ecr * 0.2)));
-import WEEK from "./shsResearch.json";
-import LONG from "./shsResearchLong.json";
+import { LONG_RESEARCH as LONG, WEEK_RESEARCH as WEEK } from "./research";
 import type { RankScope } from "./rankings";
 import type { ShsWeights } from "../settings";
 

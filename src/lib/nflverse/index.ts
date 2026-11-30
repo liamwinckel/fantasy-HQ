@@ -4,6 +4,10 @@
  */
 import { cached } from "../cache";
 import { dataUrl, fetchText } from "../net";
+import { PUBLIC } from "../edition";
+
+/** FantasyPros / DynastyProcess files: personal edition only (never loaded or published in the public edition). */
+const personalOnly = (): Promise<never> => Promise.reject(new Error("Not available in this edition"));
 import type { Contract, Game, InjuryReport, NflPlayerInfo, SnapRow, WeekStat } from "./types";
 
 export type { Contract, Game, InjuryReport, NflPlayerInfo, SnapRow, WeekStat };
@@ -42,7 +46,7 @@ export interface ConsensusFile { ecrDate: string; weeklyDate: string; source: st
   /** Rookie pick market: equivalent dynasty overall rank (1QB / superflex) and value on the players' scale. */
   picks?: Record<string, { e1: number; e2: number; v1: number; v2: number }> }
 export const consensus = (force = false) =>
-  cached("data:consensus", "nflverse", 6 * HOUR, get("consensus.json"), (b) => JSON.parse(b) as ConsensusFile, { force });
+  PUBLIC ? personalOnly() : cached("data:consensus", "nflverse", 6 * HOUR, get("consensus.json"), (b) => JSON.parse(b) as ConsensusFile, { force });
 
 export type { CombineRow } from "./parse";
 export const combine = (force = false) =>
@@ -61,7 +65,7 @@ export const pfrAdv = (season: string, force = false) =>
 /** Weekly expert rankings as they stood before each week's games: week → [sleeperId, ecr, expert projection][]. */
 export interface EcrWeekly { season: number; weeks: Record<string, { at: string; rows: [string, number, number | null][] }> }
 export const ecrWeekly = (season: string, force = false) =>
-  cached(`data:ecrweekly:${season}`, "nflverse", 6 * HOUR, get(`ecr-weekly-${season}.json`), (b) => JSON.parse(b) as EcrWeekly, { force });
+  PUBLIC ? personalOnly() : cached(`data:ecrweekly:${season}`, "nflverse", 6 * HOUR, get(`ecr-weekly-${season}.json`), (b) => JSON.parse(b) as EcrWeekly, { force });
 /** Kick/punt return stats per week from Sleeper (nflverse has none): week → playerId → values for `keys`. */
 export interface ReturnsFile { season: number; keys: string[]; weeks: Record<string, Record<string, number[]>> }
 export const returnStats = (season: string, force = false) =>
@@ -69,7 +73,7 @@ export const returnStats = (season: string, force = false) =>
 /** Dynasty market values month by month (DynastyProcess history): v1 = 1QB, v2 = superflex; p1/p2 = picks "2024 1". */
 export interface ValuesHistory { months: string[]; v1: Record<string, number[]>; v2: Record<string, number[]>; p1: Record<string, number[]>; p2: Record<string, number[]> }
 export const valuesHistory = (force = false) =>
-  cached("data:values-history", "nflverse", 24 * HOUR, get("values-history.json"), (b) => JSON.parse(b) as ValuesHistory, { force });
+  PUBLIC ? personalOnly() : cached("data:values-history", "nflverse", 24 * HOUR, get("values-history.json"), (b) => JSON.parse(b) as ValuesHistory, { force });
 /** Prediction-market lines; refreshed hourly on game days, so cache briefly. */
 export const markets = (force = false) =>
   cached("data:markets", "nflverse", 20 * 60_000, get("markets.json"), (b) => JSON.parse(b) as MarketsFile, { force });

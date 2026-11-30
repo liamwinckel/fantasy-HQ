@@ -1,4 +1,5 @@
 import type { LeagueContext } from "../services/league";
+import { PUBLIC } from "../edition";
 import { optimizeLineup, lineupTotal } from "./lineup";
 import { simulateSeason, type TeamWeek } from "./simulate";
 import { strategicPickValue, strategicPlayerValue, type TeamClass } from "./classify";
@@ -174,7 +175,7 @@ export function evaluateTrade(ctx: LeagueContext, req: TradeRequest): TradeResul
       const ks = ctx.keeperSurplus?.get(p.id);
       if (ctx.format === "keeper") drivers.push({ label: "Keeper value", value: ks ? `+${ks.toFixed(1)} pts/g over his keeper round` : "Not a keeper bargain", tone: ks ? "pos" : "neutral" });
       const c = ctx.consensus?.[p.id];
-      if (c && (dynasty ? c.dp : c.rp)) drivers.push({ label: "Experts", value: `${p.pos}${Math.round((dynasty ? c.dp : c.rp)!)} ${dynasty ? "dynasty" : "rest of season"}`, tone: "neutral" });
+      if (c && (dynasty ? c.dp : c.rp)) drivers.push({ label: PUBLIC ? (dynasty ? "SHS dynasty rank" : "Sleeper rank") : "Experts", value: `${p.pos}${Math.round((dynasty ? c.dp : c.rp)!)} ${dynasty ? "dynasty" : "rest of season"}`, tone: "neutral" });
       if (mode === "dynasty") {
         if (p.age) drivers.push({ label: "Age", value: `${Math.floor(p.age)}`, tone: (p.pos === "RB" && p.age >= 27) || p.age >= 30 ? "neg" : p.age <= 25 ? "pos" : "neutral" });
         if (ex) drivers.push({ label: "Contract", value: ex.yearsLeft === null ? "Unknown" : ex.yearsLeft <= 0 ? "Expiring" : `${ex.yearsLeft + 1} seasons left`, tone: ex.contractFactor > 1 ? "pos" : ex.contractFactor < 1 ? "neg" : "neutral" });

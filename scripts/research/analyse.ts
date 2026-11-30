@@ -185,9 +185,10 @@ export function analyse(rows: Row[], projSource: string) {
     model, summary, perSeason, factors: factorRows,
     calls: { flipped, right: flipped ? r1((100 * flippedRight) / flipped) : null },
   };
-  fs.writeFileSync(path.join(process.cwd(), "src/lib/services/shsResearch.json"), JSON.stringify(out, null, 1));
+  const dir = process.env.ANCHOR === "sleeper" ? "src/lib/services/public" : "src/lib/services";
+  fs.writeFileSync(path.join(process.cwd(), dir, "shsResearch.json"), JSON.stringify({ ...out, anchor: process.env.ANCHOR === "sleeper" ? "sleeper" : "experts" }, null, 1));
   fs.mkdirSync(path.join(process.cwd(), "docs"), { recursive: true });
-  fs.writeFileSync(path.join(process.cwd(), "docs/shs-research.md"), report(out));
+  fs.writeFileSync(path.join(process.cwd(), `docs/shs-research${process.env.ANCHOR === "sleeper" ? "-public" : ""}.md`), report(out));
   console.log(JSON.stringify({ summary, calls: out.calls }, null, 1));
 }
 

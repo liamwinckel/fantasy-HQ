@@ -39,6 +39,11 @@ const SEASONS = (process.env.SEASONS ?? "2021,2022,2023,2024,2025,2026").split("
 // that don't need them: usage and matchup from 2012 (snap counts start there), Sleeper's projection from 2018.
 const PRE_SEASONS = (process.env.PRE_SEASONS ?? "2012,2013,2014,2015,2016,2017,2018,2019,2020").split(",").filter(Boolean).map(Number);
 const FIRST_ECR = 2021, FIRST_SLEEPER_PROJ = 2018;
+// ANCHOR=sleeper (public edition): no expert ranks at all. Every season from 2018 is replayed with Sleeper's
+// projection as the baseline, and only weeks with Sleeper projections are kept. Writes to src/lib/services/public/.
+const SLP = process.env.ANCHOR === "sleeper";
+export const RESEARCH_DIR = SLP ? "src/lib/services/public" : "src/lib/services";
+export const DOCS_SUFFIX = SLP ? "-public" : "";
 const POS = ["QB", "RB", "WR", "TE"] as const;
 const CUT: Record<string, number> = { QB: 24, RB: 40, WR: 50, TE: 20 };
 // Standard Sleeper PPR scoring.
@@ -130,11 +135,12 @@ async function main() {
     if (r.sleeper_id && r.sleeper_id !== "NA") sleeperToGsis.set(r.sleeper_id, r.gsis_id);
     names.set(r.gsis_id, r.name);
   }
-  const commits = (await ecrCommits()).sort((a, b) => a.at - b.at);
+  const commits = SLP ? [] : (await ecrCommits()).sort((a, b) => a.at - b.at);
   const rows: Row[] = [];
   let projSource = "sleeper";
 
   for (const season of [...new Set([...PRE_SEASONS, ...SEASONS])].sort((a, b) => a - b)) {
+    if (SLP && season < FIRST_SLEEPER_PROJ) continue;
     const [statsCsv, prevCsv, snapsCsv, injCsv, xfpCsv, rec, rush, pass] = await Promise.all([
       tryText(`${REL}/stats_player/stats_player_week_${season}.csv`, `stats_${season}.csv`),
       tryText(`${REL}/stats_player/stats_player_week_${season - 1}.csv`, `stats_${season - 1}.csv`),
@@ -168,8 +174,8 @@ async function main() {
       const sunday = wg.filter((g) => new Date(etMs(g.kickoff!) - 5 * 3600e3).getUTCDay() === 0).map((g) => etMs(g.kickoff!)).sort((a, b) => a - b)[0];
       const cut = sunday ?? times[0];
       if (cut > NOW.getTime()) break;
-      const snap = season >= FIRST_ECR ? [...commits].reverse().find((c) => c.at < cut && c.at > cut - 6 * 86400e3) : undefined;
-      const pre = season < FIRST_ECR;
+      const snap = season >= FIRST_ECR && !SLP ? [...commits].reverse().find((c) => c.at < cut && c.at > cut - 6 * 86400e3) : undefined;
+      const pre = SLP || season < FIRST_ECR;
       if (!snap && !pre) continue;
       // Expert ranks + FantasyPros projection for this week
       const ecr = new Map<string, { ecr: number; team: string; pos: string; fp: number | null }>();
@@ -183,6 +189,7 @@ async function main() {
       }
       // Projection: Sleeper's when reachable, otherwise FantasyPros'
       const sp = await sleeperProj(season, w);
+      if (SLP && !sp) continue;
       if (!sp && !pre) projSource = "fantasypros";
       const projPts = new Map<string, number>();
       if (sp) for (const [sid, st] of sp) { const g = sleeperToGsis.get(sid); const pos = g ? ecr.get(g)?.pos ?? posOf.get(g) ?? null : null; if (g && pos) projPts.set(g, scoreSleeperStats(st, PPR, pos)); }
@@ -259,11 +266,12 @@ async function main() {
       process.stdout.write(`${season} wk${w}: ${n} players${pre ? ` (pre-expert, anchor ${sp ? "sleeper" : "model"})` : ""}\n`);
     }
   }
-  fs.writeFileSync(path.join(CACHE, "dataset.json"), JSON.stringify({ projSource, rows }));
+  fs.writeFileSync(path.join(CACHE, SLP ? "dataset-sleeper.json" : "dataset.json"), JSON.stringify({ projSource, rows }));
   if (process.env.SKIP_ANALYSE) return;
   const { analyse } = await import("./analyse");
-  const graded = rows.filter((r) => (r.src ?? "ecr") === "ecr");
-  analyse(graded, projSource);
+  const graded = rows.filter((r) => (r.src ?? "ecr") === (SLP ? "sleeper" : "ecr"));
+  analyse(graded, SLP ? "sleeper" : projSource);
+  if (SLP) return; // the learned stack / QB models stay off in the public edition until refitted
   const { stackResearch } = await import("./stack");
   stackResearch(rows, projSource);
   const { qbResearch } = await import("./qb");

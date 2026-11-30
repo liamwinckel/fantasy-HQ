@@ -5,6 +5,7 @@
  * you drag up and down. Opens straight onto the board; start (or pause) whenever you like. Settings never reset a
  * draft unless you change its structure and choose to.
  */
+import { PUBLIC } from "@/lib/edition";
 import { leagueDraftDefaults } from "@/lib/services/mockDraft";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { LeaguePage, useAsync, type LeagueData } from "@/components/AppData";
@@ -34,7 +35,8 @@ const POS_FILL: Record<string, string> = {
 
 function Body({ setup, league, ctx }: LeagueData) {
   const modes = mockModes(ctx);
-  const cons = useAsync(() => consensus(), []);
+  // Public edition: no pre-draft rookie rankings (those come from FantasyPros); rookie mocks wait for the NFL Draft.
+  const cons = useAsync(() => (PUBLIC ? Promise.resolve({ data: { rookies: [] } } as unknown as Awaited<ReturnType<typeof consensus>>) : consensus()), []);
   const keeper = useAsync(() => (ctx.format === "keeper" ? loadKeeperPlan(setup.settings, league, ctx) : Promise.resolve(null)), [setup, league, ctx]);
   // The league's real draft setup on Sleeper (this season's draft, else last season's): type, rounds, your slot.
   const dd = useAsync(() => leagueDraftDefaults(ctx).catch(() => ({})), [ctx]);
@@ -82,7 +84,7 @@ function Body({ setup, league, ctx }: LeagueData) {
   if (!state) return (
     <div className="mx-auto flex w-full max-w-xl flex-col gap-3 py-10 text-center">
       <h1 className="h-display text-3xl">Mock Draft</h1>
-      {rookieMissing ? <Notice tone="warn">Rookie rankings arrive with the next data refresh.</Notice> : <p className="text-sm text-muted">Setting up the board…</p>}
+      {rookieMissing ? <Notice tone="warn">{PUBLIC ? "Rookie mock drafts open once the NFL Draft is done and rookies are on rosters." : "Rookie rankings arrive with the next data refresh."}</Notice> : <p className="text-sm text-muted">Setting up the board…</p>}
     </div>
   );
   return (

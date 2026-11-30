@@ -44,7 +44,7 @@ describe.skipIf(!have)("league history on fixtures", () => {
     for (const t of trades) if (!t.sides.some((s) => s.titles.length)) expect(t.sides.reduce((a, s) => a + s.share, 0)).toBeCloseTo(1, 5);
     // Two grades: at the time (market value that month) and hindsight; last season's champion gets "worth it".
     for (const t of trades) for (const s of t.sides) expect(s.grade).toMatch(/^[A-F]/);
-    if (fs.existsSync(path.join(__dirname, "..", "public", "data", "values-history.json"))) expect(trades.filter((t) => t.sides.every((s) => s.atGrade)).length).toBeGreaterThan(2);
+    if (process.env.NEXT_PUBLIC_EDITION === "personal" && fs.existsSync(path.join(__dirname, "..", "public", "data", "values-history.json"))) expect(trades.filter((t) => t.sides.every((s) => s.atGrade)).length).toBeGreaterThan(2);
     const won = trades.find((t) => t.season === "2025" && t.sides.some((s) => s.rosterId === 1))!;
     const me = won.sides.find((s) => s.rosterId === 1)!;
     if (me.pts > 0) { expect(me.titles).toEqual(["2025"]); expect(won.story).toMatch(/title/); expect(me.share).toBeGreaterThanOrEqual(0.55); }

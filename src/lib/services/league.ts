@@ -4,6 +4,8 @@ import { combine, consensus, contracts, injuryReports, type CombineRow, playerIn
 import { canFill, isSuperflex, playerPositions, primaryPosition, starterDemand, startingSlots } from "../engine/positions";
 import { scoreSleeperStats, scoreStatLine, scoringLabel } from "../engine/scoring";
 import { applySleeper, opportunityOf, priorFor, project, type GameLog, type PlayerLite, type Projection } from "../engine/projections";
+import { PUBLIC } from "../edition";
+import { sleeperBaseline } from "../engine/sleeperRanks";
 import { applyKeeperBonus, bendDynasty, blendWithMarket, computeValues, replacementLevels, type Consensus, type PlayerValue } from "../engine/values";
 import { optimizeLineup, lineupTotal, scoreStarters, type SlotAssignment } from "../engine/lineup";
 import { simulateSeason, type SimResult, type TeamWeek } from "../engine/simulate";
@@ -499,6 +501,8 @@ async function buildLeagueContext(
     if (share > 0.02) trust.set(id, Math.max(0, 1 - 2.5 * share));
   }
   blendWithMarket(values, [...players.values()], cons, isSuperflex(league.roster_positions), trust);
+  // Public edition: no expert ranks; the rankings' baseline is Sleeper's projection (and the SHS dynasty model).
+  const baseline = PUBLIC ? sleeperBaseline(players.values(), projections, values, Math.min(currentWeek, lastWeek)) : cons;
 
   // ---------- Teams ----------
   const sortedForRank = [...rosters].sort((a, b) => b.settings.wins - a.settings.wins || pts(b, "fpts") - pts(a, "fpts"));
@@ -710,7 +714,7 @@ async function buildLeagueContext(
   const out: LeagueContext = {
     league, format, valuationMode, scoring: scoringLabel(league.scoring_settings), superflex: isSuperflex(league.roster_positions),
     teamsCount, currentWeek, playoffStart, lastWeek, inPlayoffs, seasonOver, teams, myRosterId, players, projections, values,
-    replacement, waiverLevel, consensus: cons, consensusDates: consR ? { ecr: consR.data.ecrDate, weekly: consR.data.weeklyDate } : null, projStats, stats, logs, signals, lineups, weekStrength, sim, remainingSchedule: Object.fromEntries(remaining.map((r) => [r.week, r.games])), classifications, picks, matchupsThisWeek: thisWeekMatchups, matchupsByWeek: matchupWeeks, healthyStrength, showClasses, extras, nflOpponents: opponents, liveScore, transactions, txNames,
+    replacement, waiverLevel, consensus: baseline, consensusDates: consR ? { ecr: consR.data.ecrDate, weekly: consR.data.weeklyDate } : null, projStats, stats, logs, signals, lineups, weekStrength, sim, remainingSchedule: Object.fromEntries(remaining.map((r) => [r.week, r.games])), classifications, picks, matchupsThisWeek: thisWeekMatchups, matchupsByWeek: matchupWeeks, healthyStrength, showClasses, extras, nflOpponents: opponents, liveScore, transactions, txNames,
     fetchedAt: Math.min(rostersR.fetchedAt, leagueR.fetchedAt), stale, warnings, keeperSurplus: new Map(), keeperCost: new Map(), marketTrust: trust, startedTeams: new Set([...kickoff].filter(([, k]) => now >= k.start).map(([t]) => t)), kickoffs: kickoff, games,
     prevCoach: new Map((prevSchedR?.data ?? []).flatMap((g) => [[g.home, g.homeCoach ?? ""], [g.away, g.awayCoach ?? ""]] as [string, string][]).filter(([, c]) => c)),
     combine: combineR?.data ?? new Map(),

@@ -7,6 +7,7 @@
  * keywords. The best-scoring topic runs the matching tool for that time frame. Follow-ups reuse the conversation:
  * "what about rest of season?" re-asks the last comparison for the new time frame.
  */
+import { PUBLIC, T } from "../edition";
 import type { LeagueContext } from "./league";
 import { startSit } from "./startSit";
 import { waiverReport } from "./waivers";
@@ -228,7 +229,7 @@ function run(ctx: LeagueContext, topic: Topic, ids: string[], frame: Frame, pos:
         const info = list.map((id) => ({ id, v: ctx.values.get(id)?.dynasty ?? 0, r: rows.find((x) => x.id === id), p: ctx.players.get(id)! }));
         const best = [...info].sort((a, b) => b.v - a.v)[0];
         return { text: `Dynasty: ${best.p.name} is worth more long term (value ${best.v.toFixed(0)} vs ${info.filter((x) => x !== best).map((x) => x.v.toFixed(0)).join(", ")}).`,
-          bullets: info.map((x) => `${x.p.name}: age ${x.p.age ? Math.floor(x.p.age) : "?"} · dynasty value ${x.v.toFixed(0)}${x.r?.ecrPos ? ` · experts ${x.p.pos}${x.r.ecrPos}` : ""}${ai.get(x.id) ? ` · SHS AI ${x.p.pos}${ai.get(x.id)!.rank}` : ""}`),
+          bullets: info.map((x) => `${x.p.name}: age ${x.p.age ? Math.floor(x.p.age) : "?"} · dynasty value ${x.v.toFixed(0)}${x.r?.ecrPos ? ` · ${T.experts} ${x.p.pos}${x.r.ecrPos}` : ""}${ai.get(x.id) ? ` · SHS AI ${x.p.pos}${ai.get(x.id)!.rank}` : ""}`),
           players: list, links: [{ label: "This week instead", href: "#ask:what about this week" }] };
       }
       // Rest of season / playoffs: projected points over the weeks that matter, schedule, ranks.
@@ -246,7 +247,7 @@ function run(ctx: LeagueContext, topic: Topic, ids: string[], frame: Frame, pos:
       const gap = b2 && b2.tot > 0 ? Math.round((b1.tot / b2.tot - 1) * 100) : 100;
       return {
         text: `${frame.kind === "playoffs" ? "For the playoffs" : "Rest of season"}: ${b1.p.name}${gap >= 100 ? ` (${sorted.slice(1).filter((x) => x.tot === 0).map((x) => x.p.name).join(", ")} isn't projected to play)` : gap >= 3 ? `, by about ${gap}%` : ", but it's close"}. He projects ${b1.tot.toFixed(0)} pts over the ${weeks.length} week${weeks.length === 1 ? "" : "s"} left vs ${sorted.slice(1).map((x) => `${x.tot.toFixed(0)} for ${x.p.name}`).join(", ")}.`,
-        bullets: info.map((x) => `${x.p.name}: ${x.ppg.toFixed(1)} pts/g${x.byes ? ` (${x.byes} bye/out week${x.byes > 1 ? "s" : ""})` : ""}${x.sched ? ` · schedule ${x.sched >= 1.03 ? "easier" : x.sched <= 0.97 ? "harder" : "average"}` : ""}${x.r?.ecrPos ? ` · experts ${x.p.pos}${x.r.ecrPos}` : ""}${x.a?.rank ? ` · SHS AI ${x.p.pos}${x.a.rank}` : ""}${x.p.injury ? ` · ${x.p.injury}` : ""}`),
+        bullets: info.map((x) => `${x.p.name}: ${x.ppg.toFixed(1)} pts/g${x.byes ? ` (${x.byes} bye/out week${x.byes > 1 ? "s" : ""})` : ""}${x.sched ? ` · schedule ${x.sched >= 1.03 ? "easier" : x.sched <= 0.97 ? "harder" : "average"}` : ""}${x.r?.ecrPos ? ` · ${T.experts} ${x.p.pos}${x.r.ecrPos}` : ""}${x.a?.rank ? ` · SHS AI ${x.p.pos}${x.a.rank}` : ""}${x.p.injury ? ` · ${x.p.injury}` : ""}`),
         players: list, links: [{ label: frame.kind === "playoffs" ? "Rest of season" : "Playoff weeks", href: frame.kind === "playoffs" ? "#ask:what about rest of season" : "#ask:what about the playoffs" }, { label: "This week", href: "#ask:what about this week" }],
       };
     }
@@ -307,7 +308,7 @@ function run(ctx: LeagueContext, topic: Topic, ids: string[], frame: Frame, pos:
       const ai = shsAi(ctx, rows, scope, null);
       const n = Math.min(15, Number(q.match(/ (\d{1,2}) /)?.[1] ?? q.match(/^(\d{1,2}) /)?.[1]) || 10);
       const top = [...rows].sort((a, b) => (ai.get(a.id)?.rank ?? 999) - (ai.get(b.id)?.rank ?? 999)).slice(0, n);
-      return { text: `Top ${n} ${pos}s, ${fl} (SHS AI order):`, bullets: top.map((r, i) => `${i + 1}. ${r.name} (${r.team ?? "FA"}) · experts ${r.pos}${r.ecrPos}${r.mine ? " · yours" : ""}`), players: top.slice(0, 5).map((r) => r.id), links: [{ label: "Full rankings", href: `/rankings/?scope=${scope}` }] };
+      return { text: `Top ${n} ${pos}s, ${fl} (SHS AI order):`, bullets: top.map((r, i) => `${i + 1}. ${r.name} (${r.team ?? "FA"}) · ${T.experts} ${r.pos}${r.ecrPos}${r.mine ? " · yours" : ""}`), players: top.slice(0, 5).map((r) => r.id), links: [{ label: "Full rankings", href: `/rankings/?scope=${scope}` }] };
     }
     case "player": {
       if (!ids.length) break;
@@ -326,7 +327,7 @@ function run(ctx: LeagueContext, topic: Topic, ids: string[], frame: Frame, pos:
         text: `${p.name}, ${p.pos} · ${p.team ?? "free agent"}${p.age ? ` · age ${Math.floor(p.age)}` : ""}. ${own ? (own.rosterId === ctx.myRosterId ? "On your team." : `On ${own.name}.`) : "Available on waivers."}`,
         bullets: [
           ...(pr ? [wk ? `Projects ${(pr.byWeek[wk] ?? pr.median).toFixed(1)} in week ${wk}; ${pr.seasonAvg} pts/g this season.` : `${pr.seasonAvg} pts/g this season (last 4: ${pr.last4Avg}); ${pr.base} when healthy.`] : []),
-          ...(row?.ecrPos ? [`Experts rank him ${p.pos}${row.ecrPos} ${fl}${ai ? `; SHS AI ${p.pos}${ai.rank}` : ""}.`] : []),
+          ...(row?.ecrPos ? [`${T.Experts} ${PUBLIC ? "ranks" : "rank"} him ${p.pos}${row.ecrPos} ${fl}${ai ? `; SHS AI ${p.pos}${ai.rank}` : ""}.`] : []),
           ...(!wk && ex ? [`Schedule ahead ${ex.outlookRos >= 1.03 ? "easier" : ex.outlookRos <= 0.97 ? "harder" : "about average"}; playoffs ${ex.outlookPlayoffs >= 1.03 ? "easier" : ex.outlookPlayoffs <= 0.97 ? "harder" : "average"}.`] : []),
           ...(frame.kind === "dynasty" ? [`Dynasty value ${(ctx.values.get(id)?.dynasty ?? 0).toFixed(0)}.`] : []),
           ...(p.injury ? [`Injury: ${p.injury}${p.injuryPart ? ` (${p.injuryPart})` : ""}.`] : []),

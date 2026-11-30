@@ -22,7 +22,7 @@
  *   short   1 = short week (≤ 5 days rest);  home  1 = home game
  */
 import type { LeagueContext } from "./league";
-import QBJ from "./shsQb.json";
+import { QB_RESEARCH as QBJ } from "./research";
 
 export const QB_KEYS = ["passD", "rushD", "rushPg", "rushX", "wrOut", "olOut", "ownDef", "defOut", "passRt", "pace", "oppPace", "press", "oppDbOut", "total", "trend", "wind", "short", "home"] as const;
 export type QbKey = (typeof QB_KEYS)[number];

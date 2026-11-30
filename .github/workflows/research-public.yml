@@ -1,0 +1,59 @@
+# SHS AI research for the public edition: replays every week since 2018 with Sleeper's projection as the baseline
+# (no expert ranks) and refits the weekly formula. Runs Tuesdays after Monday Night Football, whenever the research
+# code changes, or by hand. Commits src/lib/services/public/shsResearch.json and redeploys the site.
+name: SHS AI research (public)
+
+on:
+  schedule:
+    - cron: "43 12 * * 2"   # Tuesdays 12:43 UTC
+  push:
+    branches: [main]
+    paths:
+      - "scripts/research/**"
+      - "src/lib/services/shsai.ts"
+      - ".github/workflows/research-public.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: research-public
+  cancel-in-progress: false
+
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: actions/cache@v4
+        with:
+          path: .cache/research
+          key: research-public-${{ github.run_id }}
+          restore-keys: |
+            research-public-
+            research-
+      - name: Replay seasons on Sleeper's projections and fit
+        run: npx tsx scripts/research/shs-history.ts
+        env:
+          ANCHOR: sleeper
+          SEASONS: "2018,2019,2020,2021,2022,2023,2024,2025,2026"
+          PRE_SEASONS: ""
+      - name: Commit results
+        run: |
+          git add src/lib/services/public/shsResearch.json docs/shs-research-public.md
+          if ! git diff --cached --quiet; then
+            git -c user.name="fantasy-hq-bot" -c user.email="actions@users.noreply.github.com" commit -q -m "SHS AI research (public): refit on Sleeper's projections"
+            git pull -q --rebase origin main
+            git push -q
+            gh workflow run deploy.yml --ref main
+          fi
+        env:
+          GH_TOKEN: ${{ github.token }}

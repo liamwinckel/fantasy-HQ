@@ -1,5 +1,6 @@
 "use client";
 
+import { PUBLIC, T } from "@/lib/edition";
 import { loadHistory, managerHabits } from "@/lib/services/history";
 import { LeaguePage, useAsync, useQuery, type LeagueData } from "@/components/AppData";
 import { TeamLink } from "@/components/TeamPeek";
@@ -112,7 +113,7 @@ function AiEdge({ give, get, ai }: { give: Item[]; get: Item[]; ai: Map<string, 
   if (!get.concat(give).some((x) => x.id.startsWith("p:") && ai.get(x.id.slice(2))?.pct !== null && ai.get(x.id.slice(2))?.pct !== undefined)) return null;
   return (
     <p className={cx("mt-2 rounded-lg px-3 py-1.5 text-xs", edge > 1 ? "bg-pos/10 text-pos" : edge < -1 ? "bg-neg/10 text-neg" : "bg-panel2 text-muted")}>
-      <b>SHS AI:</b> {Math.abs(edge) <= 1 ? "agrees with the experts on this deal" : edge > 0 ? `the evidence favours you (+${edge} value beyond the expert view)` : `the evidence favours them (${edge} value vs the expert view)`}
+      <b>SHS AI:</b> {Math.abs(edge) <= 1 ? `agrees with ${T.theExperts} on this deal` : edge > 0 ? `the evidence favours you (+${edge} value beyond ${PUBLIC ? "Sleeper's view" : "the expert view"})` : `the evidence favours them (${edge} value vs ${PUBLIC ? "Sleeper's view" : "the expert view"})`}
     </p>
   );
 }

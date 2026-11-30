@@ -1,6 +1,7 @@
 "use client";
 
 /** Shared SHS AI pieces: the plain-language explainer, the ±% chip, and optional college data. */
+import { PUBLIC, T } from "@/lib/edition";
 import { useEffect, useMemo, useState } from "react";
 import { cx } from "./ui";
 import { Sheet } from "./Sheet";
@@ -36,18 +37,18 @@ export function ShsExplainer({ scope }: { scope: RankScope }) {
   return (
     <div className="text-xs leading-relaxed text-muted">
       {w.mode !== "custom" ? <>
-        <p className="text-fg"><b>SHS AI</b> starts from what a player at his expert rank is worth, then moves him up or down only by the things that have actually beaten the experts when we replayed past seasons, with only what was known at the time.</p>
-        <p className="mt-1.5">Each ranking type has its own formula, fitted separately for QBs, RBs, WRs and TEs. Anything that didn&apos;t beat the experts out of sample still shows in the reasons, but doesn&apos;t move the number.{scope === "week" && <> For players with betting lines this week, <b className="text-fg">{w.lines}%</b> of the value comes from the points the lines imply.</>}</p>
-        <p className="mt-1.5 text-fg">Moving the number {scope === "week" ? "this week" : scope === "ros" ? "for the rest of the season" : "in dynasty"}: {proven.map(([pos, ks]) => `${pos} ${ks.length ? ks.map(label).join(", ") : "experts only"}`).join(" · ")}.</p>
+        <p className="text-fg"><b>SHS AI</b> starts from what a player at his {T.expertRank} is worth, then moves him up or down only by the things that have actually beaten {T.theExperts} when we replayed past seasons, with only what was known at the time.</p>
+        <p className="mt-1.5">Each ranking type has its own formula, fitted separately for QBs, RBs, WRs and TEs. Anything that didn&apos;t beat {T.theExperts} out of sample still shows in the reasons, but doesn&apos;t move the number.{scope === "week" && <> For players with betting lines this week, <b className="text-fg">{w.lines}%</b> of the value comes from the points the lines imply.</>}</p>
+        <p className="mt-1.5 text-fg">Moving the number {scope === "week" ? "this week" : scope === "ros" ? "for the rest of the season" : "in dynasty"}: {proven.map(([pos, ks]) => `${pos} ${ks.length ? ks.map(label).join(", ") : `${T.experts} only`}`).join(" · ")}.</p>
       </> : <>
-        <p className="text-fg"><b>SHS AI</b> (custom mix) blends the expert consensus, a second opinion and its own factors into one value for each player, then compares it with his expert rank.</p>
+        <p className="text-fg"><b>SHS AI</b> (custom mix) blends {T.consensus}{PUBLIC ? "" : ", a second opinion"} and its own factors into one value for each player, then compares it with his {T.expertRank}.</p>
         <p className="mt-1.5">
-          The mix is <b className="text-fg">{pc(w.mix.ecr, w.mix)} experts · {pc(w.mix.sleeper, w.mix)} {second} · {pc(w.mix.factors, w.mix)} SHS factors</b>
-          {scope === "week" && <>; for players with betting lines this week, <b className="text-fg">{pc(w.mixLines.ecr, w.mixLines)} experts · {pc(w.mixLines.sleeper, w.mixLines)} Sleeper · {pc(w.mixLines.markets, w.mixLines)} lines · {pc(w.mixLines.factors, w.mixLines)} factors</b></>}.
+          The mix is <b className="text-fg">{PUBLIC ? <>{pc(w.mix.ecr + w.mix.sleeper, w.mix)} Sleeper</> : <>{pc(w.mix.ecr, w.mix)} experts · {pc(w.mix.sleeper, w.mix)} {second}</>} · {pc(w.mix.factors, w.mix)} SHS factors</b>
+          {scope === "week" && <>; for players with betting lines this week, <b className="text-fg">{PUBLIC ? <>{pc(w.mixLines.ecr + w.mixLines.sleeper, w.mixLines)} Sleeper</> : <>{pc(w.mixLines.ecr, w.mixLines)} experts · {pc(w.mixLines.sleeper, w.mixLines)} Sleeper</>} · {pc(w.mixLines.markets, w.mixLines)} lines · {pc(w.mixLines.factors, w.mixLines)} factors</b></>}.
         </p>
       </>}
       <p className="mt-1.5">{scope === "dynasty" ? "Dynasty uses only long-term data (age, situation, draft profile, usage)." : "Week and rest of season use only redraft data; nothing dynasty-specific."} Each factor compares him with players ranked near him at his position, from −1 (points to worse) to +1 (better).</p>
-      <p className="mt-1.5">The pill next to each player is <b className="text-fg">where SHS AI would rank him vs the experts at his position</b>: <b className="text-pos">▲2</b> = two spots higher, <b className="text-neg">▼1</b> = one spot lower, <b className="text-fg">=</b> = same spot. Tap it for both ranks, the value difference and the reasons.</p>
+      <p className="mt-1.5">The pill next to each player is <b className="text-fg">where SHS AI would rank him vs {T.theExperts} at his position</b>: <b className="text-pos">▲2</b> = two spots higher, <b className="text-neg">▼1</b> = one spot lower, <b className="text-fg">=</b> = same spot. Tap it for both ranks, the value difference and the reasons.</p>
       <p className="mt-2 font-semibold text-fg">What it looks at{scope === "week" ? " this week" : scope === "ros" ? " for the rest of the season" : " in dynasty"}:</p>
       <ul className="mt-1 list-disc space-y-0.5 pl-4">{list.map((m) => <li key={m}>{m}</li>)}</ul>
       <p className="mt-2">The research and season-by-season results are in the SHS AI Lab. Settings → SHS AI switches to your own mix.</p>
@@ -62,11 +63,11 @@ const LABELS: Record<string, string> = {
   qb_ownDef: "His own defence", qb_defOut: "His defence's injuries", qb_passRt: "Team pass rate", qb_pace: "Team pace", qb_oppPace: "Opponent pace", qb_press: "Pass rush faced",
   qb_oppDbOut: "Opposing DBs out", qb_total: "Game total", qb_trend: "Volume trend", qb_wind: "Wind 15+ mph", qb_short: "Short week", qb_home: "Home game",
   v2proj: "Sleeper projection (v2)", v2opp: "Usage model (v2)", v2ctx: "Vegas & matchup (v2)", v2early: "Early-season projection pull", v2small: "Small-sample usage", v2range: "Boom/bust range",
-  usage: "Usage", games: "Durability", form: "Recent form", luck: "Scoring vs expected", missed: "Games missed", share: "Opportunity share", sd: "Expert disagreement", rookie: "Rookie", draft: "Draft & combine", college: "College production",
+  usage: "Usage", games: "Durability", form: "Recent form", luck: "Scoring vs expected", missed: "Games missed", share: "Opportunity share", sd: PUBLIC ? "Projection spread" : "Expert disagreement", rookie: "Rookie", draft: "Draft & combine", college: "College production",
 };
 export const label = (k: string) => LABELS[k] ?? k;
 const V2_DETAIL: Record<string, string> = {
-  v2proj: "Learned model: Sleeper's projection vs what his expert rank is usually worth",
+  v2proj: "Learned model: Sleeper's projection vs what his " + T.expertRank + " is usually worth",
   v2opp: "Learned model: expected points from his targets, carries and attempts, and recent scoring",
   v2ctx: "Learned model: team implied points (betting total and spread) and an opponent-adjusted defensive matchup",
   v2early: "Learned model: extra weight on the projection in weeks 1–4",
@@ -75,16 +76,16 @@ const V2_DETAIL: Record<string, string> = {
 };
 
 /**
- * SHS AI's view in plain words. The % is how much higher (+) or lower (−) SHS AI values him than his expert rank:
+ * SHS AI's view in plain words. The % is how much higher (+) or lower (−) SHS AI values him than his expert rank (Sleeper rank in the public edition):
  *   ≥ +12 Strong buy · +4…+11 Buy · −3…+3 Agree · −4…−11 Fade · ≤ −12 Strong fade
  */
 export function shsVerdict(pct: number | null | undefined): { word: string; arrow: string; tone: "pos" | "neg" | "flat"; long: string } | null {
   if (pct === null || pct === undefined) return null;
-  if (pct >= 12) return { word: "Strong buy", arrow: "▲▲", tone: "pos", long: `SHS AI rates him well above his expert rank (worth about ${pct}% more).` };
-  if (pct >= 4) return { word: "Buy", arrow: "▲", tone: "pos", long: `SHS AI rates him a bit above his expert rank (worth about ${pct}% more).` };
-  if (pct <= -12) return { word: "Strong fade", arrow: "▼▼", tone: "neg", long: `SHS AI rates him well below his expert rank (worth about ${Math.abs(pct)}% less).` };
-  if (pct <= -4) return { word: "Fade", arrow: "▼", tone: "neg", long: `SHS AI rates him a bit below his expert rank (worth about ${Math.abs(pct)}% less).` };
-  return { word: "Agree", arrow: "=", tone: "flat", long: "SHS AI agrees with the experts on him." };
+  if (pct >= 12) return { word: "Strong buy", arrow: "▲▲", tone: "pos", long: `SHS AI rates him well above his ${T.expertRank} (worth about ${pct}% more).` };
+  if (pct >= 4) return { word: "Buy", arrow: "▲", tone: "pos", long: `SHS AI rates him a bit above his ${T.expertRank} (worth about ${pct}% more).` };
+  if (pct <= -12) return { word: "Strong fade", arrow: "▼▼", tone: "neg", long: `SHS AI rates him well below his ${T.expertRank} (worth about ${Math.abs(pct)}% less).` };
+  if (pct <= -4) return { word: "Fade", arrow: "▼", tone: "neg", long: `SHS AI rates him a bit below his ${T.expertRank} (worth about ${Math.abs(pct)}% less).` };
+  return { word: "Agree", arrow: "=", tone: "flat", long: `SHS AI agrees with ${T.theExperts} on him.` };
 }
 
 /** Spots SHS AI moves him vs the experts at his position: + = ranks him higher, − = lower, 0 = same spot. */
@@ -120,7 +121,7 @@ export function AiChip({ v, ai, name, className, onTap, active }: { v: number | 
   return (
     <>
       <button type="button" aria-expanded={onTap ? !!active : open} onClick={(e) => { e.stopPropagation(); if (onTap) onTap(); else setOpen((o) => !o); }}
-        aria-label={move !== null ? (move === 0 ? "SHS AI ranks him where the experts do. Tap for why." : `SHS AI ranks him ${Math.abs(move)} spot${Math.abs(move) === 1 ? "" : "s"} ${move > 0 ? "higher" : "lower"} than the experts. Tap for why.`) : "SHS AI. Tap for why."}
+        aria-label={move !== null ? (move === 0 ? (PUBLIC ? "SHS AI ranks him where Sleeper does. Tap for why." : "SHS AI ranks him where the experts do. Tap for why.") : `SHS AI ranks him ${Math.abs(move)} spot${Math.abs(move) === 1 ? "" : "s"} ${move > 0 ? "higher" : "lower"} than ${T.theExperts}. Tap for why.`) : "SHS AI. Tap for why."}
         className={cx("inline-flex shrink-0 items-center rounded-full transition-transform active:scale-95", active && "ring-2 ring-acc/60", className)}>
         <MovePill move={move} pct={v} />
       </button>
@@ -140,7 +141,7 @@ export function ShsWhy({ pct, ai, pos }: { pct: number; ai: ShsAiT | null; pos?:
   const posLabel = pos ?? ai?.pos ?? "#";
   const custom = ai?.mode === "custom";
   const detail = (k: string) => k === "lines" ? (ai?.market ? `Lines imply ${ai.market.pts.toFixed(1)} pts in your scoring (${ai.market.covered.join(", ")})` : "")
-    : k === "gap" ? "Sleeper's projection vs what his expert rank is usually worth"
+    : k === "gap" ? `Sleeper's projection vs what his ${T.expertRank} is usually worth`
     : k.startsWith("v2") ? V2_DETAIL[k] ?? "" : k.startsWith("qb_") ? "Learned QB model input (see How it's calculated)" : ai?.factors.find((f) => f.key === k)?.detail ?? "";
   const moving = !custom && ai ? [...ai.parts].filter((x) => Math.abs(x.effect) >= 0.005).sort((a, b) => Math.abs(b.effect) - Math.abs(a.effect)) : [];
   const tracked = !custom && ai ? ai.factors.filter((f) => !ai.parts.some((x) => x.key === f.key)) : [];
@@ -152,15 +153,15 @@ export function ShsWhy({ pct, ai, pos }: { pct: number; ai: ShsAiT | null; pos?:
     <div className="flex flex-col gap-4 pb-4">
       {move !== null ? (
         <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 rounded-xl bg-panel2/70 p-4 text-center">
-          <div><div className="text-[10px] font-bold uppercase tracking-widest text-muted">Experts</div><div className="num font-[family-name:var(--font-display)] text-3xl font-bold">{posLabel}{ai!.ecrRank}</div></div>
+          <div><div className="text-[10px] font-bold uppercase tracking-widest text-muted">{T.Experts}</div><div className="num font-[family-name:var(--font-display)] text-3xl font-bold">{posLabel}{ai!.ecrRank}</div></div>
           <MovePill move={move} big />
           <div><div className="text-[10px] font-bold uppercase tracking-widest text-acc-ink">SHS AI</div><div className="num font-[family-name:var(--font-display)] text-3xl font-bold">{posLabel}{ai!.rank}</div></div>
         </div>
       ) : (
-        <div className="rounded-xl bg-panel2/70 p-4"><div className={cx("num text-2xl font-bold", d.tone === "pos" ? "text-pos" : d.tone === "neg" ? "text-neg" : "")}>{pct > 0 ? "+" : ""}{pct}%</div><div className="text-xs text-muted">vs the value of his expert rank</div></div>
+        <div className="rounded-xl bg-panel2/70 p-4"><div className={cx("num text-2xl font-bold", d.tone === "pos" ? "text-pos" : d.tone === "neg" ? "text-neg" : "")}>{pct > 0 ? "+" : ""}{pct}%</div><div className="text-xs text-muted">vs the value of his {T.expertRank}</div></div>
       )}
-      <p className="text-sm">{move === null ? d.long : move === 0 ? "SHS AI ranks him in the same spot as the experts." : `SHS AI ranks him ${Math.abs(move)} spot${Math.abs(move) === 1 ? "" : "s"} ${move > 0 ? "higher" : "lower"} than the expert consensus at his position.`}{move !== null && pct !== 0 ? ` In value terms: ${pct > 0 ? "+" : ""}${pct}% vs what a ${posLabel}${ai!.ecrRank} is usually worth${pct > 0 && ai!.ecrRank === 1 ? " — already the top spot, so he can't climb higher, but the gap to the next player widens" : ""}.` : ""}</p>
-      {custom && ai && <p className="text-xs text-muted">Custom mix: {Math.round(ai.blend.expert * 100)}% expert consensus{ai.blend.sleeper ? ` · ${Math.round(ai.blend.sleeper * 100)}% Sleeper projection` : ""}{ai.blend.market ? ` · ${Math.round(ai.blend.market * 100)}% betting lines` : ""} · {Math.round(ai.blend.factors * 100)}% SHS factors.</p>}
+      <p className="text-sm">{move === null ? d.long : move === 0 ? `SHS AI ranks him in the same spot as ${T.theExperts}.` : `SHS AI ranks him ${Math.abs(move)} spot${Math.abs(move) === 1 ? "" : "s"} ${move > 0 ? "higher" : "lower"} than ${PUBLIC ? "Sleeper's projection" : "the expert consensus"} at his position.`}{move !== null && pct !== 0 ? ` In value terms: ${pct > 0 ? "+" : ""}${pct}% vs what a ${posLabel}${ai!.ecrRank} is usually worth${pct > 0 && ai!.ecrRank === 1 ? " — already the top spot, so he can't climb higher, but the gap to the next player widens" : ""}.` : ""}</p>
+      {custom && ai && <p className="text-xs text-muted">Custom mix: {Math.round(ai.blend.expert * 100)}% {PUBLIC ? "Sleeper projection" : "expert consensus"}{ai.blend.sleeper ? ` · ${Math.round(ai.blend.sleeper * 100)}% Sleeper projection` : ""}{ai.blend.market ? ` · ${Math.round(ai.blend.market * 100)}% betting lines` : ""} · {Math.round(ai.blend.factors * 100)}% SHS factors.</p>}
       {moving.length > 0 && (
         <div>
           <div className="mb-1.5 text-[11px] font-bold uppercase tracking-widest text-muted">What moved him</div>
@@ -187,14 +188,14 @@ export function ShsWhy({ pct, ai, pos }: { pct: number; ai: ShsAiT | null; pos?:
           </ul>
         </div>
       )}
-      {!custom && !moving.length && <p className="text-xs text-muted">Nothing with a proven edge pulls him away from where the experts have him.</p>}
+      {!custom && !moving.length && <p className="text-xs text-muted">Nothing with a proven edge pulls him away from where {T.theExperts} {PUBLIC ? "has" : "have"} him.</p>}
       {tracked.length > 0 && (
         <details className="rounded-lg border border-line p-2.5 text-xs">
           <summary className="cursor-pointer font-semibold">Also tracked ({tracked.length}) — no proven edge, so they don&apos;t move the number</summary>
           <ul className="mt-2 flex flex-col gap-1.5 text-muted">{tracked.map((f) => <li key={f.key}><b className="text-fg">{f.label}</b> <span className={f.value > 0.1 ? "text-pos" : f.value < -0.1 ? "text-neg" : ""}>({f.value > 0 ? "+" : ""}{f.value.toFixed(2)})</span> · {f.detail}</li>)}</ul>
         </details>
       )}
-      <p className="text-[11px] text-muted">The pill shows how many spots SHS AI moves him vs the experts at his position: ▲ higher, ▼ lower, = same spot.</p>
+      <p className="text-[11px] text-muted">The pill shows how many spots SHS AI moves him vs {T.theExperts} at his position: ▲ higher, ▼ lower, = same spot.</p>
     </div>
   );
 }

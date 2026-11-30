@@ -1,4 +1,4 @@
-# SHS AI research: replays every week since 2021 (plus 2012–2020 without expert ranks, to pretrain usage/matchup)
+# SHS AI research (personal edition, expert-rank baseline): replays every week since 2021 (plus 2012–2020 without expert ranks, to pretrain usage/matchup)
 # and refits SHS AI. Runs every Tuesday morning after Monday Night Football so each finished week joins the training
 # data, or by hand (Actions → SHS AI research → Run workflow). Commits the results and redeploys the site.
 name: SHS AI research
@@ -45,6 +45,7 @@ jobs:
           SEASONS: ${{ inputs.seasons || '2021,2022,2023,2024,2025,2026' }}
           PRE_SEASONS: ${{ inputs.pre_seasons || '2012,2013,2014,2015,2016,2017,2018,2019,2020' }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NEXT_PUBLIC_EDITION: personal   # fitted on FantasyPros expert ranks (personal edition only)
       - name: Commit results
         run: |
           git add src/lib/services/shsResearch.json docs/shs-research.md src/lib/services/shsStack.json docs/shs-stack.md src/lib/services/shsQb.json docs/shs-qb.md
