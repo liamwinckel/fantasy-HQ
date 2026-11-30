@@ -7,6 +7,9 @@
 let sw: HTMLLabelElement | null = null;
 export function haptic() {
   if (typeof window === "undefined") return;
+  // Inside the iPhone app: native haptics through the app's bridge.
+  const wk = (window as Window & { webkit?: { messageHandlers?: { haptic?: { postMessage: (m: string) => void } } } }).webkit;
+  if (wk?.messageHandlers?.haptic) { wk.messageHandlers.haptic.postMessage("light"); return; }
   const nav = navigator as Navigator & { vibrate?: (p: number) => boolean };
   if (nav.vibrate && !/iPhone|iPad|iPod/.test(navigator.userAgent)) { nav.vibrate(8); return; }
   try {
