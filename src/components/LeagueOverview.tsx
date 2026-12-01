@@ -22,7 +22,7 @@ import { SeasonChart } from "@/components/charts";
 import { Sheet } from "@/components/Sheet";
 import { DashDetail, type DashKey } from "@/app/DashDetails";
 import { LeagueHero } from "./LeagueTabs";
-import { seasonSummary, leaguePpg } from "@/lib/services/teamSeason";
+import { seasonSummary, seasonResults, leaguePpg } from "@/lib/services/teamSeason";
 import { useRef, useState } from "react";
 import { Roll, useInView } from "./motion";
 import { useRouter } from "next/navigation";
@@ -113,7 +113,7 @@ export function LeagueOverview({ setup, league, ctx, sp }: LeagueData) {
       </div>
 
       <div className="grid items-start gap-4 lg:grid-cols-2">
-        <Card title="Season at a glance" onOpen={() => setOpen("season")}><SeasonChart ctx={ctx} rosterId={me.rosterId} selectedWeek={week} /></Card>
+        <Card title="Season at a glance" onOpen={() => setOpen("season")}><WeeklyFinishes ctx={ctx} rosterId={me.rosterId} /><SeasonChart ctx={ctx} rosterId={me.rosterId} selectedWeek={week} /></Card>
         {/* Format-specific section */}
         <PlayoffPicture ctx={ctx} />
       </div>
@@ -307,5 +307,31 @@ export function PlayoffPicture({ ctx }: { ctx: Ctx }) {
         })}
       </ul>
     </Card>
+  );
+}
+
+/** How often you've had the league's #1, a top-3 and a top-5 score this season, vs the best in the league. */
+function WeeklyFinishes({ ctx, rosterId }: { ctx: Ctx; rosterId: number }) {
+  const cuts = [1, 3, 5] as const;
+  const count = (id: number) => { const r = seasonResults(ctx, id); return { n: r.length, c: cuts.map((k) => r.filter((x) => x.rank <= k).length) }; };
+  const mine = count(rosterId);
+  if (!mine.n) return null;
+  const all = ctx.teams.map((t) => ({ id: t.rosterId, name: t.name, ...count(t.rosterId) }));
+  return (
+    <div className="mb-3 grid grid-cols-3 gap-2">
+      {cuts.map((k, i) => {
+        const best = Math.max(...all.map((t) => t.c[i]));
+        const leaders = all.filter((t) => t.c[i] === best && best > 0);
+        const lead = best > 0 && mine.c[i] === best;
+        const place = 1 + all.filter((t) => t.c[i] > mine.c[i]).length;
+        return (
+          <div key={k} title={best > 0 && !lead ? `Most: ${leaders.map((t) => t.name).join(", ")} (${best})` : undefined} className="rounded-xl border border-line bg-panel2/40 px-3 py-2 text-center">
+            <div className="text-[10px] font-semibold uppercase tracking-wide text-muted">{k === 1 ? "#1 score" : `Top ${k}`}</div>
+            <div className={cx("num font-[family-name:var(--font-display)] text-2xl font-bold", lead ? "text-pos" : "")}>{mine.c[i]}<span className="text-xs font-normal text-muted">/{mine.n}</span></div>
+            <div className="truncate text-[10px] text-muted">{lead ? (leaders.length > 1 ? "Tied for best" : "League best") : best > 0 ? `${ord(place)} · best ${best}` : "Nobody yet"}</div>
+          </div>
+        );
+      })}
+    </div>
   );
 }
