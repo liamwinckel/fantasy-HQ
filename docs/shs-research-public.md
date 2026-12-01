@@ -1,6 +1,6 @@
 # SHS AI research (2018–2026)
 
-Generated 2026-11-30 · 143 weeks · 26,994 player-weeks · projection source: sleeper.
+Generated 2026-12-01 · 143 weeks · 26,994 player-weeks · projection source: sleeper.
 
 ## Weekly
 
