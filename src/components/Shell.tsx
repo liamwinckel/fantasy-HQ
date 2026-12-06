@@ -27,6 +27,24 @@ const MAIN = [
 export function Shell({ children }: { children: ReactNode }) {
   // After the first screen has faded in, later tab switches render instantly (see globals.css).
   useEffect(() => { const t = setTimeout(() => document.documentElement.classList.add("fhq-booted"), 1500); return () => clearTimeout(t); }, []);
+  // A copy left open (home-screen app, background tab) keeps running old code after a deploy: when the app comes
+  // back to the front, check the live build and reload once if it's newer.
+  useEffect(() => {
+    const mine = process.env.NEXT_PUBLIC_BUILD;
+    if (!mine || process.env.NODE_ENV !== "production") return;
+    const check = () => {
+      if (document.visibilityState !== "visible") return;
+      fetch(`${BASE_PATH}/version.json?t=${Date.now()}`, { cache: "no-store" }).then((r) => (r.ok ? r.json() : null))
+        .then((v: { build?: string } | null) => {
+          if (!v?.build || v.build === mine) return;
+          try { if (sessionStorage.getItem("fhq-reloaded-for") === v.build) return; sessionStorage.setItem("fhq-reloaded-for", v.build); } catch { /* storage blocked: reload anyway */ }
+          location.reload();
+        }).catch(() => {});
+    };
+    check();
+    document.addEventListener("visibilitychange", check);
+    return () => document.removeEventListener("visibilitychange", check);
+  }, []);
   return (
     <AppProvider>
       <PlayerCardProvider>

@@ -12,7 +12,8 @@ import path from "node:path";
 import { gunzipSync } from "node:zlib";
 import { parseNgs, parsePfrAdv, parseXfp } from "../src/lib/nflverse/signals";
 import { kalshiProb, normName, parseKalshiLabel, parsePolyQuestion, statFromText, type MarketLine, type MarketPlayer } from "../src/lib/markets";
-import { parseCombine, parseCsv, parseContracts, parseInjuries, parsePlayers, parseSchedule, parseSnaps, parseWeekly } from "../src/lib/nflverse/parse";
+import { parquetReadObjects } from "hyparquet";
+import { parseCombine, parseCsv, parseContracts, parseContractRows, parseInjuries, parsePlayers, parseSchedule, parseSnaps, parseWeekly } from "../src/lib/nflverse/parse";
 
 const OUT = path.join(process.cwd(), "public", "data");
 const fxIdx = process.argv.indexOf("--fixtures");
@@ -37,6 +38,19 @@ async function text(url: string, fixture: string): Promise<string> {
 async function gz(url: string, fixture: string): Promise<string> {
   const buf = FX ? fs.readFileSync(path.join(FX, fixture)) : Buffer.from(await (await fetch(url, { redirect: "follow" })).arrayBuffer());
   return gunzipSync(buf).toString("utf8");
+}
+
+async function contractsParquet(url: string) {
+  let buf: ArrayBuffer | null = null, last: unknown;
+  for (let i = 0; i < 4 && !buf; i++) {
+    try { const res = await fetch(url, { redirect: "follow" }); if (!res.ok) throw new Error(`${res.status} ${url}`); buf = await res.arrayBuffer(); }
+    catch (e) { last = e; await new Promise((r) => setTimeout(r, 2000 * (i + 1))); }
+  }
+  if (!buf) throw last;
+  const rows = await parquetReadObjects({ file: buf, columns: ["otc_id", "team", "year_signed", "years", "apy", "guaranteed", "apy_cap_pct", "is_active"] });
+  // The parquet file gives money in millions (the old CSV was in dollars): convert so the app's numbers don't change.
+  const mil = (v: unknown) => (typeof v === "number" ? Math.round(v * 1e6) : v);
+  return parseContractRows((rows as Record<string, unknown>[]).map((r) => ({ ...r, apy: mil(r.apy), guaranteed: mil(r.guaranteed) })));
 }
 
 /** Rows → { cols, rows } with zero/null trimmed numbers kept short. */
@@ -126,7 +140,8 @@ async function main() {
   }]);
   jobs.push(["players", async () => write("players.json", columns(parsePlayers(await text(`${REL}/players/players.csv`, "players.csv")).filter((p) => recent.has(p.gsis) || (p.rookieSeason ?? 0) >= s - 1)))]);
   jobs.push(["contracts", async () => {
-    const all = parseContracts(await gz(`${REL}/contracts/historical_contracts.csv.gz`, "contracts.csv.gz"));
+    // nflverse publishes contracts only as parquet now (the .csv.gz was dropped in Dec 2026).
+    const all = FX ? parseContracts(await gz("", "contracts.csv.gz")) : await contractsParquet(`${REL}/contracts/historical_contracts.parquet`);
     write("contracts.json", columns(all));
   }]);
   jobs.push(["sleeper players", async () => {

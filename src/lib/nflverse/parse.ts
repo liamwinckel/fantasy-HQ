@@ -89,16 +89,24 @@ export const parseSnaps = (body: string): SnapRow[] =>
         .map((r) => ({ pfr: r.pfr_player_id, week: n(r.week), pct: n(r.offense_pct), snaps: n(r.offense_snaps) }));
 
 export function parseContracts(body: string): Contract[] {
-      const map = new Map<string, Contract>();
-      for (const r of parseCsv(body)) {
-        if (r.is_active !== "TRUE" || !r.otc_id) continue;
-        const yearSigned = n(r.year_signed);
-        const years = n(r.years);
-        const c = { otc: r.otc_id, team: r.team, yearSigned, years, endYear: yearSigned + Math.max(1, years) - 1, apy: n(r.apy), guaranteed: n(r.guaranteed), capPct: n(r.apy_cap_pct) };
-        const prev = map.get(r.otc_id);
-        if (!prev || prev.yearSigned < yearSigned) map.set(r.otc_id, c);
-      }
-      return [...map.values()];
+  return parseContractRows(parseCsv(body));
+}
+
+/** Contract rows from nflverse (CSV strings or parquet values): each active player's most recent deal. */
+export function parseContractRows(rows: Record<string, unknown>[]): Contract[] {
+  const map = new Map<string, Contract>();
+  for (const r of rows) {
+    const active = r.is_active === true || r.is_active === "TRUE";
+    const otc = r.otc_id === null || r.otc_id === undefined || r.otc_id === "" || r.otc_id === "NA" ? "" : String(r.otc_id);
+    if (!active || !otc) continue;
+    const num = (v: unknown) => n(v === null || v === undefined ? "" : String(v));
+    const yearSigned = num(r.year_signed);
+    const years = num(r.years);
+    const c = { otc, team: String(r.team ?? ""), yearSigned, years, endYear: yearSigned + Math.max(1, years) - 1, apy: num(r.apy), guaranteed: num(r.guaranteed), capPct: num(r.apy_cap_pct) };
+    const prev = map.get(otc);
+    if (!prev || prev.yearSigned < yearSigned) map.set(otc, c);
+  }
+  return [...map.values()];
 }
 
 export const parseInjuries = (body: string): InjuryReport[] =>
