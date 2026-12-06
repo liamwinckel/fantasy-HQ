@@ -136,8 +136,8 @@ function MatchupPageBody({ setup, league, ctx, sp }: LeagueData) {
               <li key={a} className={cx("border-line md:border-b md:odd:border-r", (a === focus || b === focus) && "bg-acc-soft")}>
                 <Link href={`/matchup/?week=${week}&team=${a}`} className="flex items-center gap-3 px-5 py-3 hover:bg-panel2">
                   <div className="min-w-0 flex-1 text-sm">
-                    <div className="flex justify-between gap-2"><span className={cx("flex min-w-0 items-center gap-1.5", sa !== null && sb !== null && sa > sb && "font-bold")}><Logo src={av(a)} name={name(a)} size={18} /><span className="truncate">{name(a)}</span></span><span className="num">{sa?.toFixed(1) ?? "—"}</span></div>
-                    <div className="flex justify-between gap-2"><span className={cx("flex min-w-0 items-center gap-1.5", sa !== null && sb !== null && sb > sa && "font-bold")}><Logo src={av(b)} name={name(b)} size={18} /><span className="truncate">{name(b)}</span></span><span className="num">{sb?.toFixed(1) ?? "—"}</span></div>
+                    <div className="flex justify-between gap-2"><span className={cx("flex min-w-0 items-center gap-1.5", sa !== null && sb !== null && sa > sb && "font-bold")}><Logo src={av(a)} name={name(a)} size={18} /><span className="truncate">{name(a)}</span></span><span className="num">{sa?.toFixed(1) ?? "—"}{!useProj && kind === "current" && ta.projected !== null && <span className="ml-1.5 text-[11px] text-muted">/ {ta.projected.toFixed(1)}</span>}</span></div>
+                    <div className="flex justify-between gap-2"><span className={cx("flex min-w-0 items-center gap-1.5", sa !== null && sb !== null && sb > sa && "font-bold")}><Logo src={av(b)} name={name(b)} size={18} /><span className="truncate">{name(b)}</span></span><span className="num">{sb?.toFixed(1) ?? "—"}{!useProj && kind === "current" && tb?.projected != null && <span className="ml-1.5 text-[11px] text-muted">/ {tb.projected.toFixed(1)}</span>}</span></div>
                   </div>
                   {wp !== null && <div className="w-20 text-right text-[11px] text-muted" title="Win chance: left team / right team"><WinBar pct={wp} className="h-2" />{wp.toFixed(0)}% / {(100 - wp).toFixed(0)}%<div className="text-[9px]">win chance</div></div>}
                 </Link>
@@ -187,6 +187,7 @@ function Preview({ g, kind, started, myTotal, oppTotal, oppStrength, myStrength,
     <div data-team={t.rosterId} className={cx("flex min-w-0 flex-1 flex-col gap-1.5", right ? "items-end text-right" : "items-start")}>
       <TeamLink rosterId={t.rosterId} name={t.name} avatar={t.avatar} size={40} className={cx("max-w-full text-sm font-bold", right && "flex-row-reverse")} />
       <div className={cx("num h-display text-[44px] leading-none transition-colors duration-500", !win && lead && "text-muted")}>{score !== null ? <Roll text={score.toFixed(1)} id={`m:${t.rosterId}:${week}`} /> : "—"}</div>
+      {kind === "current" && started && t.projected !== null && <div className="num text-xs font-semibold text-muted">Proj {t.projected.toFixed(1)}</div>}
       <div className="text-[11px] text-muted">{record(t.rosterId)} · power #{rank(t.rosterId)}</div>
       {(() => {
         const l = kind === "current" ? left?.(t.rosterId) : null;

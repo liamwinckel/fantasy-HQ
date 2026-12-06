@@ -156,6 +156,7 @@ function LeagueWidget({ league, slot, index }: { league: League; slot: Slot | un
       <div className="min-w-0">
         <Logo src={g.a.avatar} name={g.a.name} size={34} />
         <div className="num h-display mt-1.5 text-[34px] leading-none"><Roll text={fmt(myScore)} id={`h:${league.league_id}:me`} /></div>
+        {started && <div className="num text-[11px] font-semibold text-muted">Proj {fmt(g.a.projected)}</div>}
         <div className="truncate text-[10px] text-muted">{g.a.name}</div>
       </div>
       <div className="relative h-[84px]">
@@ -171,6 +172,7 @@ function LeagueWidget({ league, slot, index }: { league: League; slot: Slot | un
       <div className="min-w-0 text-right">
         <span className="inline-flex"><Logo src={g.b.avatar} name={g.b.name} size={34} /></span>
         <div className="num h-display mt-1.5 text-[34px] leading-none text-muted"><Roll text={fmt(oppScore)} id={`h:${league.league_id}:op`} /></div>
+        {started && <div className="num text-[11px] font-semibold text-muted">Proj {fmt(g.b.projected)}</div>}
         <div className="truncate text-[10px] text-muted">{g.b.name}</div>
       </div>
     </div>
