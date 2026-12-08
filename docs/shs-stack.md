@@ -15,7 +15,7 @@ Headline: close calls 52.6% (experts) → 52.6% (SHS v2), avg miss 5.41 → 5.41
 |---|---|---|---|---|
 | Experts | 52.6% | 67.4% | 5.41 | 0.452 |
 | Projection | 52.7% | 67.2% | 5.39 | 0.445 |
-| SHS (current) | 52.7% | 67.5% | 5.41 | 0.455 |
+| SHS (current) | 52.7% | 67.5% | 5.41 | 0.456 |
 | Opportunity only | 50.5% | 66.9% | 5.45 | 0.435 |
 | Context only | 51.9% | 67.2% | 5.45 | 0.447 |
 | One ridge (no stack) | 52.3% | 67.3% | 5.4 | 0.449 |
@@ -93,7 +93,7 @@ Headline: close calls 52.6% (experts) → 52.6% (SHS v2), avg miss 5.41 → 5.41
 |---|---|---|---|---|
 | Experts | 53.5% | 62.4% | 4.91 | 0.34 |
 | Projection | 52.7% | 62.1% | 4.91 | 0.334 |
-| SHS (current) | 55.1% | 62.8% | 4.89 | 0.354 |
+| SHS (current) | 55.4% | 62.9% | 4.89 | 0.355 |
 | Opportunity only | 51.4% | 61.7% | 4.91 | 0.323 |
 | Context only | 52.9% | 62% | 4.9 | 0.332 |
 | One ridge (no stack) | 52.2% | 61.8% | 4.89 | 0.328 |
@@ -114,7 +114,7 @@ Headline: close calls 52.6% (experts) → 52.6% (SHS v2), avg miss 5.41 → 5.41
 |---|---|---|---|---|
 | Experts | 52.5% | 66.8% | 5.45 | 0.449 |
 | Projection | 53.5% | 66.7% | 5.42 | 0.446 |
-| SHS (current) | 52.7% | 66.8% | 5.45 | 0.453 |
+| SHS (current) | 52.9% | 66.8% | 5.45 | 0.453 |
 | Opportunity only | 49.2% | 66.1% | 5.44 | 0.423 |
 | Context only | 50.9% | 66.5% | 5.42 | 0.444 |
 | One ridge (no stack) | 51% | 66.5% | 5.37 | 0.443 |
@@ -133,7 +133,7 @@ Headline: close calls 52.6% (experts) → 52.6% (SHS v2), avg miss 5.41 → 5.41
 |---|---|---|---|---|
 | Experts | 52.7% | 68.1% | 5.29 | 0.477 |
 | Projection | 52.5% | 67.5% | 5.31 | 0.46 |
-| SHS (current) | 52.4% | 68% | 5.29 | 0.477 |
+| SHS (current) | 52.3% | 68% | 5.29 | 0.477 |
 | Opportunity only | 50.8% | 67.6% | 5.36 | 0.459 |
 | Context only | 51.9% | 67.7% | 5.36 | 0.458 |
 | One ridge (no stack) | 52.4% | 67.8% | 5.31 | 0.46 |
@@ -152,7 +152,7 @@ Headline: close calls 52.6% (experts) → 52.6% (SHS v2), avg miss 5.41 → 5.41
 |---|---|---|---|---|
 | Experts | 52.7% | 67.2% | 5.44 | 0.443 |
 | Projection | 51.6% | 66.8% | 5.43 | 0.438 |
-| SHS (current) | 52.5% | 67.3% | 5.44 | 0.448 |
+| SHS (current) | 52.5% | 67.3% | 5.44 | 0.447 |
 | Opportunity only | 51.7% | 66.9% | 5.5 | 0.438 |
 | Context only | 52.1% | 67% | 5.52 | 0.443 |
 | One ridge (no stack) | 52.4% | 67.2% | 5.45 | 0.45 |
@@ -171,7 +171,7 @@ Headline: close calls 52.6% (experts) → 52.6% (SHS v2), avg miss 5.41 → 5.41
 |---|---|---|---|---|
 | Experts | 52.6% | 67.4% | 5.47 | 0.44 |
 | Projection | 53.3% | 67.3% | 5.44 | 0.433 |
-| SHS (current) | 52.9% | 67.5% | 5.47 | 0.443 |
+| SHS (current) | 53% | 67.5% | 5.46 | 0.444 |
 | Opportunity only | 50.4% | 66.8% | 5.51 | 0.421 |
 | Context only | 52.4% | 67.3% | 5.52 | 0.439 |
 | One ridge (no stack) | 52.9% | 67.4% | 5.46 | 0.438 |
@@ -190,7 +190,7 @@ Headline: close calls 52.6% (experts) → 52.6% (SHS v2), avg miss 5.41 → 5.41
 |---|---|---|---|---|
 | Experts | 52.2% | 67.8% | 5.4 | 0.452 |
 | Projection | 52.2% | 67.8% | 5.36 | 0.453 |
-| SHS (current) | 53.2% | 67.8% | 5.39 | 0.458 |
+| SHS (current) | 53.1% | 67.8% | 5.39 | 0.458 |
 | Opportunity only | 50.7% | 67.4% | 5.46 | 0.435 |
 | Context only | 52.3% | 67.7% | 5.43 | 0.456 |
 | One ridge (no stack) | 53.1% | 67.9% | 5.38 | 0.457 |

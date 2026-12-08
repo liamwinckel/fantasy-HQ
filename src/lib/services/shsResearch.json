@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-01T13:19:12.019Z",
+ "generatedAt": "2026-12-08T12:17:29.313Z",
  "projSource": "sleeper",
  "seasons": [
   2021,
@@ -73,7 +73,7 @@
   "experts": 67.4,
   "projection": 67,
   "ecrSleeper": 67.4,
-  "mix": 67,
+  "mix": 67.1,
   "shs": 67.5
  },
  "perSeason": [
@@ -84,7 +84,7 @@
    "experts": 66.4,
    "projection": 65.3,
    "ecrSleeper": 65.9,
-   "mix": 65.7,
+   "mix": 65.8,
    "shs": 66.5
   },
   {
@@ -94,7 +94,7 @@
    "experts": 66.9,
    "projection": 66.8,
    "ecrSleeper": 67,
-   "mix": 66.6,
+   "mix": 66.7,
    "shs": 67
   },
   {
@@ -104,7 +104,7 @@
    "experts": 68.2,
    "projection": 67.7,
    "ecrSleeper": 68.1,
-   "mix": 67.8,
+   "mix": 67.7,
    "shs": 68.2
   },
   {
@@ -114,7 +114,7 @@
    "experts": 67.3,
    "projection": 66.9,
    "ecrSleeper": 67.3,
-   "mix": 66.9,
+   "mix": 67.1,
    "shs": 67.4
   },
   {
@@ -134,7 +134,7 @@
    "experts": 67.9,
    "projection": 67.9,
    "ecrSleeper": 68.2,
-   "mix": 67.6,
+   "mix": 67.8,
    "shs": 68
   }
  ],
