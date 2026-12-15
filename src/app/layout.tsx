@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   title: "SHS Fantasy HQ",
   description: "Personal fantasy football command centre for Sleeper leagues.",
   manifest: `${BP}/manifest.webmanifest`,
-  icons: { icon: `${BP}/favicon.png?v=7`, apple: `${BP}/apple-touch-icon.png?v=7` },
+  icons: { icon: `${BP}/favicon.png?v=8`, apple: `${BP}/apple-touch-icon.png?v=8` },
   appleWebApp: { capable: true, title: "Fantasy HQ", statusBarStyle: "black" },
 };
 export const viewport: Viewport = { themeColor: "#0a0a0a", width: "device-width", initialScale: 1, maximumScale: 1, userScalable: false, viewportFit: "cover", interactiveWidget: "resizes-content" };
